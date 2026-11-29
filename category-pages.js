@@ -428,7 +428,7 @@ window.addEventListener('pageshow',()=>{let saved;try{saved=GPShop.migrate(JSON.
  });
 })();
 
-;(function(){const s=document.createElement('script');s.src=(window.GP_ASSET_BASE||'')+'product-gallery.js?v=20261120-image-boundary-fix';document.head.append(s);})();
+;(function(){const s=document.createElement('script');s.src=(window.GP_ASSET_BASE||'')+'product-gallery.js?v=20261129-coin-installation';document.head.append(s);})();
 
 ;(function(){const style=document.createElement('style');style.textContent='#products#products .product .product-specs{display:flex!important}';document.head.appendChild(style)})();
 
@@ -442,6 +442,8 @@ window.addEventListener('pageshow',()=>{let saved;try{saved=GPShop.migrate(JSON.
   scope+'{display:flex!important;flex-direction:column!important;min-width:0!important}',
   scope+'>.product-title{order:-5!important}',
   scope+'>.gp-photo-purchase-line,'+scope+'.has-variants>.info{order:-4!important}',
+  scope+'>.gp-installation-gallery{order:-5!important;display:block!important;width:100%!important;margin:0!important}',
+  scope+'>.gp-installation-gallery>img{display:block!important;width:min(100%,360px)!important;height:auto!important;max-height:none!important;margin:0 auto!important;object-fit:contain!important;cursor:zoom-in}',
   scope+'>.product-specs{order:-3!important}',
   scope+'>.product-features{order:-2!important}',
   scope+'>.product-extra-actions{order:-1!important}',
@@ -475,15 +477,29 @@ window.addEventListener('pageshow',()=>{let saved;try{saved=GPShop.migrate(JSON.
   const rows=[...info.querySelectorAll('.variant-row')];
   const seen=new Set();
   if(rows.length){
+   const galleryImages=[...(gallery?.querySelectorAll('img')||[])];
+   const installation=product.installationPhoto&&galleryImages.find(image=>image.src===absolute(product.installationPhoto));
+   if(installation){
+    gallery.classList.add('gp-installation-gallery');
+    gallery.dataset.gpGallery=JSON.stringify(product.images);
+    installation.alt='Coin switch installed on the acrylic coin machine';
+   }
    const photoRows=rows.map((row,index)=>{
     const strip=document.createElement('div');strip.className='gp-row-photos image-row';
     const image=row.querySelector('.variant-thumb');
+    const variant=product.variants?.[index]||'';
+    if(image&&installation){
+     image.alt=variant+' front colour — view with switch';
+     image.dataset.gpPreview=product.installationPhoto;
+     strip.dataset.gpGallery=JSON.stringify(product.variantPhotos[variant]);
+    }
     if(image&&!seen.has(absolute(image.src))){seen.add(absolute(image.src));strip.append(image);}
     else image?.remove();
     row.prepend(strip);
-    return {strip,variant:product.variants?.[index]||''};
+    return {strip,variant};
    });
-   for(const image of [...(gallery?.querySelectorAll('img')||[])]){
+   for(const image of galleryImages){
+    if(image===installation)continue;
     const src=absolute(image.src);
     if(seen.has(src)){image.remove();continue;}
     seen.add(src);
@@ -492,7 +508,7 @@ window.addEventListener('pageshow',()=>{let saved;try{saved=GPShop.migrate(JSON.
      ||photoRows[0];
     target.strip.append(image);
    }
-   gallery?.remove();
+   if(!installation)gallery?.remove();
   }else if(gallery){
    gallery.querySelectorAll('img').forEach(image=>{
     const src=absolute(image.src);

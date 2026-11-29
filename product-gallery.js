@@ -191,7 +191,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.gp-lightbox'))return
  const eligible=enlarge||img.matches(photoSelector)||img.closest('.hero');if(!eligible)return;
  // Product-list links continue to open the separate product page.
  if(img.closest('a.product-photo'))return;
- e.preventDefault();e.stopImmediatePropagation();open(groupFor(img),img.src);
+ e.preventDefault();e.stopImmediatePropagation();open(groupFor(img),img.dataset.gpPreview||img.src);
 },true);
 function mount(){
  document.querySelectorAll('img[src*="black-controller-original"]').forEach(img=>{if(img.closest('.gp-lightbox,.product-thumbnails'))return;let host=img.closest('.gallery-main,a.product-photo,.thumb');if(!host){if(!img.parentElement.classList.contains('gp-original-frame')){const frame=document.createElement('span');frame.className='gp-original-frame';frame.style.cssText='display:inline-flex;position:relative;max-width:100%;align-items:center;justify-content:center';img.before(frame);frame.append(img);}host=img.parentElement;}badge(host,img.src);});
