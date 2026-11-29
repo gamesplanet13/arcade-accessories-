@@ -1197,7 +1197,7 @@ img,canvas{
 
 </style>
 
-<link rel="stylesheet" href="storefront.css"><script src="store-navigation.js"></script><script src="cpu-images.js"></script><script src="category-data.js?v=20261129-coin-products"></script><link rel="stylesheet" href="category-pages.css?v=20261120-product-ads"><link rel="stylesheet" href="layout-safety.css"><style id="modern-large-mobile">
+<link rel="stylesheet" href="storefront.css"><script src="store-navigation.js"></script><script src="cpu-images.js"></script><script src="category-data.js?v=20261129-coin-photos"></script><link rel="stylesheet" href="category-pages.css?v=20261120-product-ads"><link rel="stylesheet" href="layout-safety.css"><style id="modern-large-mobile">
 body.modern-view{overflow-x:hidden}
 body.modern-view #products .category-products{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;padding:12px!important}
 body.modern-view #products .product,body.modern-view #products .product:not(.has-variants){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding:16px!important;min-width:0!important;min-height:0!important;border-radius:14px!important}
@@ -1972,8 +1972,6 @@ const QUANTITY_PRICE_RULES={
  "Rasila Handle (Without Switch)":{min:20,price:210},
  "Rasila Handle with 4 Black Switches":{min:20,price:290},
  "MD Handle (With Switch)":{min:20,price:550},
- "Acrylic Coin Machine":{min:20,price:180},
- "Acrylic Coin Machine with Switch":{min:20,price:240},
  "Remote Lead":{min:20,price:95},
  "Remote Plate (Red Colour)":{min:20,price:199},
  "Generic 2.4G Wireless Double Gamepad - White (With USB Receiver)":{min:10,price:869},
@@ -2096,7 +2094,7 @@ categoryOrder.forEach((cat,categoryIndex)=>{
  if(state[i]===undefined) state[i]=0;
 
  const isLed28=p.name==='28mm Imported LED Illuminated Arcade Push Button';
- const showTopGallery=isLed28||!(p.variants && p.variantImages);
+ const showTopGallery=isLed28||p.showProductGallery||!(p.variants && p.variantImages);
  const imgs=showTopGallery?(isLed28?p.images.slice(0,1):p.images).map((img,imageIndex)=>`<img src="${img}" loading="lazy" decoding="async" alt="${p.name} — view ${imageIndex+1}" onclick="openImg('${img}')">`).join(""):"";
  categoryProducts.insertAdjacentHTML('beforeend',`
  <div class="product ${p.variants?'has-variants':''} ${isLed28?'led-arcade-product':''}" data-category="${cat}">

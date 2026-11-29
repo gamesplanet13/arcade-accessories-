@@ -1197,7 +1197,7 @@ img,canvas{
 
 </style>
 
-<script src="store-navigation.js"></script><script src="cpu-images.js"></script><script src="category-data.js?v=20261129-coin-products"></script><link rel="stylesheet" href="category-pages.css?v=20261120-product-ads"><style id="gp-typed-quantity-css">
+<script src="store-navigation.js"></script><script src="cpu-images.js"></script><script src="category-data.js?v=20261129-coin-photos"></script><link rel="stylesheet" href="category-pages.css?v=20261120-product-ads"><style id="gp-typed-quantity-css">
 #products .product .qty,#products .product:not(.has-variants) .qty,#products .product .variant-row .qty{width:124px!important;min-width:124px!important;max-width:124px!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:3px!important}
 #products .product .qty input.gp-typed-quantity{appearance:textfield;-moz-appearance:textfield;box-sizing:border-box!important;width:50px!important;min-width:42px!important;max-width:50px!important;height:32px!important;flex:1 1 auto!important;margin:0!important;padding:2px!important;text-align:center;font-size:14px!important;font-weight:800!important;border:1px solid #9ca3af!important;border-radius:8px!important;background:#fff!important;color:#111827!important;line-height:1!important}
 #products .product .qty input.gp-typed-quantity::-webkit-inner-spin-button,#products .product .qty input.gp-typed-quantity::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -1981,8 +1981,6 @@ const QUANTITY_PRICE_RULES={
  "Rasila Handle (Without Switch)":{min:20,price:210},
  "Rasila Handle with 4 Black Switches":{min:20,price:290},
  "MD Handle (With Switch)":{min:20,price:550},
- "Acrylic Coin Machine":{min:20,price:180},
- "Acrylic Coin Machine with Switch":{min:20,price:240},
  "Remote Lead":{min:20,price:95},
  "Remote Plate (Red Colour)":{min:20,price:199},
  "Generic 2.4G Wireless Double Gamepad - White (With USB Receiver)":{min:10,price:869},
@@ -2122,7 +2120,7 @@ categoryOrder.forEach((cat,categoryIndex)=>{
  if(state[i]===undefined) state[i]=0;
 
  const isLed28=p.name==='28mm Imported LED Illuminated Arcade Push Button';
- const showTopGallery=isLed28||!(p.variants && p.variantImages);
+ const showTopGallery=isLed28||p.showProductGallery||!(p.variants && p.variantImages);
  const imgs=showTopGallery?(isLed28?p.images.slice(0,1):p.images).map((img,imageIndex)=>`<img src="${img}" loading="lazy" decoding="async" alt="${p.name} — view ${imageIndex+1}" onclick="openImg('${img}')">`).join(""):"";
  categoryProducts.insertAdjacentHTML('beforeend',`
  <div class="product ${p.variants?'has-variants':''} ${isLed28?'led-arcade-product':''} ${p.name==='3366 Tripod'?'gp-tripod-3366':''}" data-category="${cat}">

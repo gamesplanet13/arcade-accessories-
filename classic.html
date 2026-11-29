@@ -1197,7 +1197,7 @@ img,canvas{
 
 </style>
 
-<script src="store-navigation.js"></script><script src="cpu-images.js"></script><script src="category-data.js?v=20261129-coin-products"></script><link rel="stylesheet" href="category-pages.css?v=20261120-product-ads"><link rel="stylesheet" href="layout-safety.css"><style id="classic-mobile-layout">
+<script src="store-navigation.js"></script><script src="cpu-images.js"></script><script src="category-data.js?v=20261129-coin-photos"></script><link rel="stylesheet" href="category-pages.css?v=20261120-product-ads"><link rel="stylesheet" href="layout-safety.css"><style id="classic-mobile-layout">
 /* Inline mobile layout: no dependency on a previously cached stylesheet. */
 .product .product-specs{display:flex!important;flex-wrap:wrap!important;gap:3px 6px!important;font-size:8px!important;line-height:1.35!important;margin:0 0 10px!important}
 .product .product-specs span{font-size:8px!important;padding:2px 4px!important;border-radius:4px!important;min-width:0!important}
@@ -1963,8 +1963,6 @@ const QUANTITY_PRICE_RULES={
  "Rasila Handle (Without Switch)":{min:20,price:210},
  "Rasila Handle with 4 Black Switches":{min:20,price:290},
  "MD Handle (With Switch)":{min:20,price:550},
- "Acrylic Coin Machine":{min:20,price:180},
- "Acrylic Coin Machine with Switch":{min:20,price:240},
  "Remote Lead":{min:20,price:95},
  "Remote Plate (Red Colour)":{min:20,price:199},
  "Generic 2.4G Wireless Double Gamepad - White (With USB Receiver)":{min:10,price:869},
@@ -2086,7 +2084,7 @@ categoryOrder.forEach((cat,categoryIndex)=>{
  const i=products.indexOf(p);
  if(state[i]===undefined) state[i]=0;
 
- const showTopGallery=!(p.variants && p.variantImages);
+ const showTopGallery=p.showProductGallery||!(p.variants && p.variantImages);
  const imgs=showTopGallery?p.images.map((img,imageIndex)=>`<img src="${img}" loading="lazy" decoding="async" alt="${p.name} — view ${imageIndex+1}" onclick="openImg('${img}')">`).join(""):"";
  categoryProducts.insertAdjacentHTML('beforeend',`
  <div class="product ${p.variants?'has-variants':''}" data-category="${cat}">
