@@ -36,7 +36,7 @@ const links=()=>overviewPages.map(([slug,title])=>{
  `<a href="${href(slug)}" ${slug===page?'aria-current="page"':''}>${title}</a>`
 ).join('')+`<a href="cpu-setup.html">Gaming CPU Builds</a><a href="${prefix}arcade.html?view=new" ${newView?'aria-current="page"':''}>New Products</a><a href="${allHref}" ${allView?'aria-current="page"':''}>Accessories & Electronics</a>`;
 const nav=document.createElement('section');nav.className='gp-category-nav';nav.innerHTML=`<div class="gp-page-tools gp-compact-tools"><button type="button" id="gpCart">Cart & Checkout</button><a href="${prefix}arcade.html?view=new">New Arrivals</a></div><h1>${label}</h1><nav class="gp-category-links" aria-label="Product categories">${links()}</nav>`;
-const arcadeProductOrder=["28mm Imported Arcade Push Button", "28mm Imported LED Illuminated Arcade Push Button", "Female Push Button Crimp Socket — Pack of 10", "Rasila Handle (Without Switch)", "Rasila Handle with 4 Black Switches", "MD Handle (With Switch)", "MD Switch Button", "Black Switch Button", "ZING Crystal Switch", "4.8mm Handle Switch Connector Pin", "Acrylic Coin Machine", "Acrylic Coin Machine with Switch", "Coin Drop Switch Button", "Coin Packet", "Remote Plate (Red Colour)", "Remote Lead", "USB to PS2/PS3/PC Converter", "10 Core Wire — ₹35 per Meter", "10 Core Wire"];
+const arcadeProductOrder=["28mm Imported Arcade Push Button", "28mm Imported LED Illuminated Arcade Push Button", "Female Push Button Crimp Socket — Pack of 10", "Rasila Handle (Without Switch)", "Rasila Handle with 4 Black Switches", "MD Handle (With Switch)", "MD Switch Button", "Black Switch Button", "ZING Crystal Switch", "4.8mm Handle Switch Connector Pin", "Acrylic Coin Machine", "Acrylic Coin Machine with Switch", "Imported Coin Switch", "Coin Drop Switch Button", "Coin Packet", "Remote Plate (Red Colour)", "Remote Lead", "USB to PS2/PS3/PC Converter", "10 Core Wire — ₹35 per Meter", "10 Core Wire"];
 function arcadeRank(name){const i=arcadeProductOrder.indexOf(name);return i<0?arcadeProductOrder.length:i;}
 const catalog=document.getElementById('products');catalog.before(nav);
 catalog.querySelector('.catalog-updated-badge')?.remove();
@@ -186,7 +186,7 @@ function apply(){
    const name=card.dataset.productName||(title?.textContent||'');
    card.dataset.productName=name;
    const p=products.find(x=>x.name===name);
-   if(p?.id&&title&&!title.querySelector('.gp-catalog-product-link')){
+   if(p?.id&&!p.photoUnavailable&&title&&!title.querySelector('.gp-catalog-product-link')){
     const link=document.createElement('a');
     link.className='gp-catalog-product-link';
     link.href=gamesPlanet+'#product/'+encodeURIComponent(p.id);

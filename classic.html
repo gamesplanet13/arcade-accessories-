@@ -1197,7 +1197,7 @@ img,canvas{
 
 </style>
 
-<script src="store-navigation.js"></script><script src="cpu-images.js"></script><script src="category-data.js?v=20261120-catalog-clean"></script><link rel="stylesheet" href="category-pages.css?v=20261120-product-ads"><link rel="stylesheet" href="layout-safety.css"><style id="classic-mobile-layout">
+<script src="store-navigation.js"></script><script src="cpu-images.js"></script><script src="category-data.js?v=20261129-coin-products"></script><link rel="stylesheet" href="category-pages.css?v=20261120-product-ads"><link rel="stylesheet" href="layout-safety.css"><style id="classic-mobile-layout">
 /* Inline mobile layout: no dependency on a previously cached stylesheet. */
 .product .product-specs{display:flex!important;flex-wrap:wrap!important;gap:3px 6px!important;font-size:8px!important;line-height:1.35!important;margin:0 0 10px!important}
 .product .product-specs span{font-size:8px!important;padding:2px 4px!important;border-radius:4px!important;min-width:0!important}
@@ -1537,11 +1537,11 @@ images:[
 "images/jpeg/coin-packet.jpeg"
 ]},
 
-{name:"Acrylic Coin Machine",category:"Arcade Box Accessories",price:200,weight:165,dimensions:[13,15,8],images:[
+{name:"Acrylic Coin Machine",category:"Arcade Box Accessories",price:180,weight:165,dimensions:[13,15,8],images:[
 "images/jpeg/acrylic-coin-machine.jpeg"
 ]},
 
-{name:"Acrylic Coin Machine with Switch",category:"Arcade Box Accessories",price:260,weight:170,dimensions:[13,15,8],images:[
+{name:"Acrylic Coin Machine with Switch",category:"Arcade Box Accessories",price:240,weight:170,dimensions:[13,15,8],images:[
 "images/jpeg/acrylic-coin-machine.jpeg",
 "images/coin-drop-switch-current.png"
 ]},
@@ -1946,7 +1946,7 @@ products.push(
 );
 
 const colorDots={
-"Red":"#FF0000","Yellow":"#FFD700","Ice Blue":"#00CFFF",
+"Red":"#FF0000","Yellow":"#FFD700","Ice Blue":"#00CFFF","Sky Blue":"#009CE4",
 "Pink":"#FF69B4","Green":"#00CC44","Black":"#000000",
 "White":"#FFFFFF","Blue":"#0066FF","Orange":"#FF7A00","Purple":"#8A2BE2"
 };
@@ -1963,8 +1963,8 @@ const QUANTITY_PRICE_RULES={
  "Rasila Handle (Without Switch)":{min:20,price:210},
  "Rasila Handle with 4 Black Switches":{min:20,price:290},
  "MD Handle (With Switch)":{min:20,price:550},
- "Acrylic Coin Machine":{min:20,price:200},
- "Acrylic Coin Machine with Switch":{min:20,price:260},
+ "Acrylic Coin Machine":{min:20,price:180},
+ "Acrylic Coin Machine with Switch":{min:20,price:240},
  "Remote Lead":{min:20,price:95},
  "Remote Plate (Red Colour)":{min:20,price:199},
  "Generic 2.4G Wireless Double Gamepad - White (With USB Receiver)":{min:10,price:869},
@@ -2104,7 +2104,7 @@ categoryOrder.forEach((cat,categoryIndex)=>{
     <div class="price">${p.priceLabel || ("₹"+p.price)}</div>
     <small>${p.weight} g / ${p.dimensionsPerMeters?"m":p.name==="Coin Packet"?"pack":"piece"}${p.compatibility?'<br><b>Compatibility:</b> '+p.compatibility:''}</small>
    </div>
-   ${p.variants?`<div class="variant-list">${p.variants.map(v=>{const variantImg=p.variantImages?.[v]||p.images?.[0]||"",variantPrice=p.variantPrices?.[v]??p.price;return `<div class="variant-row"><span class="variant-label">${variantImg?`<img class="variant-thumb" src="${variantImg}" loading="lazy" decoding="async" alt="${p.name} ${v}" onclick="openImg('${variantImg}')">`:`<span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${colorDots[v]||'#ccc'};border:2px solid #999"></span>`}<span>${v} — ₹${variantPrice}</span></span><div class="qty"><button onclick="updateVariantQty(${i},'${v}',-1)">−</button><input class="gp-typed-quantity" type="number" inputmode="numeric" min="0" max="99999" step="1" aria-label="Quantity of ${p.name} ${v}" id="vq${i}_${v.replace(/\s+/g,'_')}" value="${state['v_'+i+'_'+v]||0}" onchange="setTypedVariantQuantity(${i},'${v}',this.value)" onkeydown="if(event.key==='Enter')this.blur()"><button onclick="updateVariantQty(${i},'${v}',1)">+</button></div></div>`}).join('')}</div>`:`<div class="qty">
+   ${p.variants?`<div class="variant-list">${p.variants.map(v=>{const variantImg=p.variantImages?.[v]??p.images?.[0]??"",variantPrice=p.variantPrices?.[v]??p.price;return `<div class="variant-row"><span class="variant-label">${variantImg?`<img class="variant-thumb" src="${variantImg}" loading="lazy" decoding="async" alt="${p.name} ${v}" onclick="openImg('${variantImg}')">`:`<span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${colorDots[v]||'#ccc'};border:2px solid #999"></span>`}<span>${v} — ₹${variantPrice}</span></span><div class="qty"><button onclick="updateVariantQty(${i},'${v}',-1)">−</button><input class="gp-typed-quantity" type="number" inputmode="numeric" min="0" max="99999" step="1" aria-label="Quantity of ${p.name} ${v}" id="vq${i}_${v.replace(/\s+/g,'_')}" value="${state['v_'+i+'_'+v]||0}" onchange="setTypedVariantQuantity(${i},'${v}',this.value)" onkeydown="if(event.key==='Enter')this.blur()"><button onclick="updateVariantQty(${i},'${v}',1)">+</button></div></div>`}).join('')}</div>`:`<div class="qty">
     <button onclick="updateQty(${i},-1)">−</button>
     <input class="gp-typed-quantity" type="number" inputmode="numeric" min="0" max="99999" step="1" aria-label="Quantity for ${p.name}" id="q${i}" value="${state[i]}" onchange="setTypedQuantity(${i},this.value)" onkeydown="if(event.key==='Enter')this.blur()">
     <button onclick="updateQty(${i},1)">+</button>
@@ -4349,5 +4349,5 @@ document.getElementById("optionalGameModal")?.addEventListener("click",function(
 
 
 
-<script src="setup-data.js"></script><script src="setup-engine.js?v=20261019-arcade-cpu"></script><script src="stock-rules.js?v=20261120-stock-order"></script><script src="stock-ui.js?v=20261120-stock-final"></script><script src="configured-cart.js?v=compact-final-v3"></script><script src="category-pages.js?v=20261120-product-ads"></script><script src="site-navigation.js?v=20261115-responsive-cards"></script><script src="https://gamesplanet13.github.io/arcade-accessories-/ps2-style-footer.js?v=20261016-ps2-view"></script></body>
+<script src="setup-data.js"></script><script src="setup-engine.js?v=20261019-arcade-cpu"></script><script src="stock-rules.js?v=20261120-stock-order"></script><script src="stock-ui.js?v=20261120-stock-final"></script><script src="configured-cart.js?v=20261129-coin-products"></script><script src="category-pages.js?v=20261129-coin-products"></script><script src="site-navigation.js?v=20261115-responsive-cards"></script><script src="https://gamesplanet13.github.io/arcade-accessories-/ps2-style-footer.js?v=20261016-ps2-view"></script></body>
 </html>
