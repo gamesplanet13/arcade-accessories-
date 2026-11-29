@@ -109,9 +109,6 @@ body.gpz-coupon-checkout #couponCodNotice{display:none!important}
 </head>
 <body>
 <div class="wrap">
-  <h1>Games Planet — Quick Order</h1>
-<div id="modeBadge" class="badge right mode-pre" role="status">Mode: Prepaid</div>
-  <div class="sub">One checkout for PS2, FMCB, CPU, consoles and accessories • आपका साझा कार्ट</div>
   <section class="card" id="gpzEditableCart" aria-label="Edit unified order cart">
     <div class="gpz-cart-edit-header"><div><b>One Cart · All Games Planet Pages</b><p>यहाँ हर product की quantity बदलें या remove करें।</p></div>
       <button type="button" id="gpzResetAllCart" class="ghost">Reset Entire Cart</button></div>
@@ -161,19 +158,14 @@ body.gpz-coupon-checkout #couponCodNotice{display:none!important}
     </div>
 
     <div id="pincodeStatus" class="hint" role="status" aria-live="polite">Offline pincode lookup ready.</div>
-    <div class="grid2" style="margin-top:10px">
-      <div><label class="label" for="areaType">Delivery Area — Rural / Urban</label>
-        <select id="areaType" onchange="updateAreaTypeStatus();updatePrimeCourierAvailability();syncCourierOptions()">
-          <option value="auto">Auto detect from address / post office</option>
-          <option value="rural">Rural — Village / No house number</option>
-          <option value="urban">Urban — City / Town (house number required)</option>
-        </select></div>
-      <div><div class="label">Rural Delivery Policy</div>
-        <div class="hint">House number खाली होने पर Rural माना जाएगा। Rural Prepaid only: 0–499g Post Office ₹100 / Speed Post ₹200; 500g–1kg Post Office ₹150 / Speed Post ₹300; over 1kg up to 2kg Post Office ₹300 / Speed Post ₹600. Over 2kg: quote required.</div>
-      </div>
+    <div style="margin-top:10px">
+      <label class="label" for="areaType">Delivery Area — Rural / Urban</label>
+      <select id="areaType" onchange="updateAreaTypeStatus();updatePrimeCourierAvailability();syncCourierOptions()">
+        <option value="auto">Auto detect from address / post office</option>
+        <option value="rural">Rural — Village / No house number</option>
+        <option value="urban">Urban — City / Town (house number required)</option>
+      </select>
     </div>
-    <div id="areaTypeStatus" class="hint" role="status" aria-live="polite" style="display:block"></div>
-    <div class="hint" style="font-size:12px">PIN codes can cover Rural and Urban areas together. Select your exact Post Office. <a href="https://www.indiapost.gov.in/locate-postoffice" target="_blank" rel="noopener noreferrer">Check PIN / Post Office on India Post</a>.</div>
     <div id="deliveryEstimate" class="hint"></div>
 
     <!-- Mini Preview under pincode -->
@@ -464,11 +456,6 @@ const GPZ_COD_MIN=1300;
 let discountValue=0,mode="prepaid";
 
 /* ===== Badges ===== */
-function setModeBadge(){
-  const badge=document.getElementById('modeBadge');
-  if(mode==='prepaid'){ badge.textContent='Mode: Prepaid'; badge.className='badge right mode-pre'; }
-  else { badge.textContent='Mode: COD'; badge.className='badge right mode-cod'; }
-}
 function setPackBadge(pack){
   const el=document.getElementById('packBadge');
   if(!pack){ el.textContent='Pack: —'; el.className='badge right'; return; }
@@ -821,20 +808,7 @@ function gpzIsRuralDestination(){
 }
 
 function updateAreaTypeStatus(){
-  const el=document.getElementById('areaTypeStatus');
-  if(!el)return;
-  const house=String(document.getElementById('house')?.value||'').trim();
   const rural=gpzIsRuralDestination();
-  el.style.display='block';
-  const selectedOffice=selectedOfficeDetail();
-  const officeType=String(selectedOffice?.type||'').toUpperCase().replace(/[^A-Z]/g,'');
-  el.textContent=rural
-    ? ((officeType==='BO'||officeType==='BRANCHOFFICE'||officeType==='BRANCHPOSTOFFICE')
-      ? '🌾 Rural (selected Branch Post Office): Prepaid only. Post Office and Speed Post are suggested. You can choose another courier under Delivery Method.'
-      : (!house
-      ? '🌾 Rural (house number missing): Prepaid only. Post Office and Speed Post are suggested. You can choose another courier under Delivery Method.'
-      : '🌾 Rural: Prepaid only. Post Office and Speed Post are suggested. You can choose another courier under Delivery Method.'))
-    : '🏙️ Urban destination: Standard courier services. COD is available only via Delhivery for eligible orders.';
   const codPreview=document.querySelector('#miniPreview > div:nth-child(2)');
   if(codPreview)codPreview.style.display=rural?'none':'';
 }
@@ -1035,8 +1009,6 @@ function clearPincodeResult(){
   document.getElementById('codEta').textContent='—';
   document.getElementById('codRange').textContent='—';
   document.getElementById('miniPreview').style.display='none';
-  const areaStatus=document.getElementById('areaTypeStatus');
-  if(areaStatus){areaStatus.style.display='none';areaStatus.textContent='';}
   if(typeof updatePrimeCourierAvailability==='function') updatePrimeCourierAvailability();
   if(typeof syncCourierOptions==='function') syncCourierOptions();
 }
@@ -1667,8 +1639,6 @@ function computeTotals(){
   if(codNotice)codNotice.style.display=payment==="cod"&&!pickup&&!bus?"block":"none";
   document.getElementById("restLabel").style.display=payment==="cod"?"":"none";
   document.getElementById("sumRest").style.display=payment==="cod"?"":"none";
-  document.getElementById("modeBadge").textContent=payment==="cod"?"Mode: COD":"Mode: Prepaid";
-  document.getElementById("modeBadge").className="badge right "+(payment==="cod"?"mode-cod":"mode-pre");
   const paymentNote=payment==="cod"?"COD Payment":(invoiceIncluded?"GST Invoice Payment":"Prepaid Order");
   const payNow=document.getElementById("payNow");
   const busStopMissing=bus&&!busDestination;
@@ -2093,6 +2063,6 @@ gpzInitialize();
  }
 })();
 </script>
-<script src="setup-checkout.js"></script><script src="checkout-browse.js"></script><script src="checkout-invoice.js"></script><script src="site-navigation.js?v=20261102-ps2fmcb-simple"></script><script>window.GP_NATIVE_POSTAL=true;</script><script src="https://gamesplanet13.github.io/arcade-accessories-/orders-config.js?v=20261022-orders"></script><script src="https://gamesplanet13.github.io/arcade-accessories-/unified-postal.js?v=20261022-orders"></script><script src="https://gamesplanet13.github.io/arcade-accessories-/order-records.js?v=20261104-fullscreen-v2"></script><script>window.formatDateRange=function(min,max){var opts={timeZone:"UTC",weekday:"long",day:"2-digit",month:"long",year:"numeric"};return GPPostal.businessDate(min).toLocaleDateString("en-IN",opts)+" – "+GPPostal.businessDate(max).toLocaleDateString("en-IN",opts);};</script><script src="https://gamesplanet13.github.io/Gamesplanet_in/customer-profile.js?v=20261028-checkout"></script><script src="customer-checkout.js?v=20261028-clear-ps2"></script></body>
+<script src="setup-checkout.js"></script><script src="checkout-browse.js?v=20261130-draft-only"></script><script src="checkout-invoice.js"></script><script src="site-navigation.js?v=20261102-ps2fmcb-simple"></script><script>window.GP_NATIVE_POSTAL=true;</script><script src="https://gamesplanet13.github.io/arcade-accessories-/orders-config.js?v=20261022-orders"></script><script src="https://gamesplanet13.github.io/arcade-accessories-/unified-postal.js?v=20261022-orders"></script><script src="https://gamesplanet13.github.io/arcade-accessories-/order-records.js?v=20261104-fullscreen-v2"></script><script>window.formatDateRange=function(min,max){var opts={timeZone:"UTC",weekday:"long",day:"2-digit",month:"long",year:"numeric"};return GPPostal.businessDate(min).toLocaleDateString("en-IN",opts)+" – "+GPPostal.businessDate(max).toLocaleDateString("en-IN",opts);};</script><script src="https://gamesplanet13.github.io/Gamesplanet_in/customer-profile.js?v=20261028-checkout"></script><script src="customer-checkout.js?v=20261028-clear-ps2"></script></body>
 </html>
 
