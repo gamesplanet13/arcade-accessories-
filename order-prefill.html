@@ -1587,13 +1587,11 @@ function computeTotals(){
   document.getElementById("gstDetails").style.display=invoiceIncluded?"block":"none";
   const postalNotice=document.getElementById('courierServiceNote');
   if(postalNotice){
-    const showNotice=rural&&!pickup&&!bus;
+    const showNotice=rural&&!pickup&&!bus&&(!ruralPostal||postalRatePending);
     postalNotice.style.display=showNotice?'block':'none';
     postalNotice.setAttribute('aria-hidden',String(!showNotice));
-    postalNotice.textContent=ruralPostal
-      ? (postalRatePending
-        ? 'Packed weight '+packedWeight+'g exceeds 2kg. Confirm the postal charge or select another courier.'
-        : 'Packed weight '+packedWeight+'g: '+courier+' '+gpzMoney(postalQuote)+'. You can also choose another courier.')
+    postalNotice.textContent=!showNotice?'':postalRatePending
+      ? 'Packed weight '+packedWeight+'g exceeds 2kg. Confirm the postal charge or select another courier.'
       : 'Prepaid surface delivery. Coverage for '+courier+' at this PIN code will be confirmed before dispatch.';
   }
   const codAvailable=!pickup&&!bus&&!rural&&productTotal>=GPZ_COD_MIN;
