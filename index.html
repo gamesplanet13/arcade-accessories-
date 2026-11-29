@@ -2008,6 +2008,8 @@ const state = (()=>{
    const rows=shared?.catalog?.items||[];
    const selected={};
    rows.forEach(item=>{
+     // Configured set items are restored separately by configured-cart.js.
+     if(item.configSetId)return;
      const idx=products.findIndex(p=>p.name===item.product||p.name===item.name);
      if(idx<0)return;
      const v=String(item.variant||'');

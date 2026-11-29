@@ -1510,6 +1510,7 @@ function computeTotals(){
   const emptyOrder=items.length===0;
   const productTotal=items.reduce((s,i)=>s+i.lineTotal,0);
   const addonsTotal=items.reduce((s,i)=>s+(i.checkoutAddon?i.lineTotal:0),0);
+  const totalQuantity=items.reduce((sum,item)=>sum+(item.serviceCode==='PS2_INSPECTION'?0:item.quantity),0);
   const totalWeight=items.reduce((s,i)=>s+i.lineWeight,0);
   const pickup=gpzPickup(items);
   gpzSyncTransportUI();
@@ -1595,7 +1596,7 @@ function computeTotals(){
   const grandTotal=totalBeforeVas+vasCharge;
   const advanceAmount=payment==="cod"?(m88Offer?Math.min(grandTotal,600*couponItems.reduce((n,i)=>n+(Number(i.quantity)||1),0)):Math.min(grandTotal,500)):grandTotal;
   const restAmount=payment==="cod"?Math.max(0,grandTotal-advanceAmount):0;
-  gpzCurrentOrder={source:GPZ_PARAMS.get("source")==="cart"?"cart":"direct",deliveryArea:rural?"Rural":"Urban",postalRatePending,postalWeightGrams:packedWeight,items,productTotal,addonsTotal,totalWeight,totalQuantity:items.reduce((s,i)=>s+i.quantity,0),packingWeight,packedWeight,
+  gpzCurrentOrder={source:GPZ_PARAMS.get("source")==="cart"?"cart":"direct",deliveryArea:rural?"Rural":"Urban",postalRatePending,postalWeightGrams:packedWeight,items,productTotal,addonsTotal,totalWeight,totalQuantity,packingWeight,packedWeight,
     boxDimensions,actualKg,volumetricKg,usesVolumetric,chargeableKg,paymentMode:payment,fulfillment:pickup?"pickup":(bus?"bus":"courier"),deliveryMode:pickup?"pickup":(bus?"bus":"courier"),busDestination:busDestination,busFarePaidToOperator:bus,busRickshawCharge:bus&&!emptyOrder?GPZ_BUS_RICKSHAW:0,deliverySpeed:pickup?"Shop Pickup":(bus?"Bus dispatch":speed),courier:pickup?"Shop Pickup":(bus?"Bus — "+(busDestination||"Select destination"):courier),
     courierBaseCharge,courierGst,courierCharge,courierRateSource:pickup?"Shop Pickup — Courier ₹0":bus?"Bus fare paid separately by customer • ₹40 rickshaw":rural?"Fixed Rural India Post rate":payment==="cod"?codRateSource:bigshipRate?"Bigship selected live rate":(liveRate?"Delhivery Live API":"Configured fallback"),courierEstimate,forwardCodCity:forwardCodCityQuote?.city||"",gstInvoiceIncluded:invoiceIncluded,productGst,
     discountApplied:appliedDiscount,couponApplied:gpzVerifiedCoupon,discountCode:appliedDiscount?(document.getElementById("couponCode").value||"").trim():"",specialM88Offer:m88Offer,courierIncluded:m88Offer&&!bus&&!rural,
