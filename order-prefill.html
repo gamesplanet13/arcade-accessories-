@@ -354,7 +354,7 @@ body.gpz-coupon-checkout #couponCodNotice{display:none!important}
     </div>
     <label class="label" for="courier">Choose Preferred Courier</label>
     <select id="courier" onchange="computeTotals()"></select>
-    <div class="hint" id="courierServiceNote" style="display:none" aria-hidden="true"></div><div class="hint" id="codCityRateNotice" style="display:none;margin-top:8px"></div>
+    <div class="hint" id="courierServiceNote" style="display:none" aria-hidden="true"></div>
     </div><!-- /gpzCourierDeliveryFields -->
     <!-- Internal shipping tools are retained only for calculation compatibility; not customer-facing. -->
     <div id="gpzInternalShippingTools" style="display:none" aria-hidden="true">
@@ -431,7 +431,7 @@ body.gpz-coupon-checkout #couponCodNotice{display:none!important}
 
   <!-- Actions -->
   <div class="btns">
-    <button id="gpzSubmitOrder" class="alt" onclick="submitOrder()">Submit final order on WhatsApp</button>
+    <button class="alt" onclick="submitOrder()">Submit final order on WhatsApp</button>
     <a id="payNow" class="btn act" href="#" onclick="return launchUpiPayment(event)">Pay Now</a>
   </div>
 
@@ -1140,7 +1140,6 @@ document.getElementById("postoffice").addEventListener("change",()=>{ updateArea
 </script>
 
 <script src="delhivery-config.js"></script>
-<script src="cod-shipping-rates.js?v=20261102-forward-cod"></script>
 <script id="gpz-fmcb-final-calculator">
 /* Correct FMCB/USB/Combo + PS2 Accessories checkout calculator */
 const GPZ_PARAMS=new URLSearchParams(location.search);
@@ -1151,6 +1150,7 @@ const GPZ_AIR=["Trackon.in","ShreeMaruti.com"];
 const GPZ_PRIME=["Trackon.in","ShreeMaruti.com"];
 const GPZ_COD=["Delhivery.com"];
 const GPZ_VAS_RATE=0.025;
+const GPZ_COD_RATE_PER_KG=650;
 const GPZ_FIVE_STATES=["delhi","rajasthan","uttarakhand","uttar pradesh","punjab"];
 let gpzLiveDelhiveryQuote=null;
 let gpzLiveQuoteTimer=0;
@@ -1363,7 +1363,7 @@ window.addEventListener("storage",event=>{if(event.key==="gpz_bigship_rate_v1"){
 window.addEventListener("focus",()=>{gpzLoadBigshipQuote();computeTotals()});
 function gpzScheduleDelhiveryQuote(courier,payment,actualKg,volumetricKg,boxDimensions){
   const proxy=String(window.GPZ_DELHIVERY_PROXY_URL||"").trim();
-  if(courier!=="Delhivery.com"||!proxy)return;
+  if(courier!=="Delhivery.com"||payment!=="prepaid"||!proxy)return;
   const destination=(document.getElementById("pincode")?.value||"").replace(/\D/g,"");
   if(destination.length!==6)return;
   const key=gpzLiveQuoteKey(courier,payment,actualKg,volumetricKg);
@@ -1377,7 +1377,7 @@ function gpzScheduleDelhiveryQuote(courier,payment,actualKg,volumetricKg,boxDime
       const response=await fetch(proxy.replace(/\/$/,"")+"/rate?"+q.toString());
       const data=await response.json();
       const amount=Number(data.amount);
-      if(!response.ok||!Number.isFinite(amount)||amount<=0||(payment==="cod"&&data.paymentMode!=="COD")){
+      if(!response.ok||!Number.isFinite(amount)||amount<=0){
         throw new Error(data.error||"Live rate unavailable");
       }
       if(gpzLiveDelhiveryQuote!==pending)return;
@@ -1533,14 +1533,13 @@ function computeTotals(){
   const ruralPostal=rural&&GPZ_POSTAL_COURIERS.includes(courier);
   const postalQuote=ruralPostal&&!pickup&&!bus&&!emptyOrder?gpzPostalRate(courier,actualKg):0;
   const postalRatePending=postalQuote===null;
-  const codRatePending=!emptyOrder&&!pickup&&!bus&&payment==="cod"&&!liveRate;
-  const ratePending=postalRatePending||codRatePending;
+  const ratePending=postalRatePending;
   const courierIncluded=m88Offer&&!bus&&!rural&&payment==="prepaid";
   const prepaidCourier=ruralPostal?(postalQuote??0):(bigshipRate||(liveRate?Math.ceil(liveRate/10)*10:gpzCourierRate(courier,speed,'prepaid',chargeableKg)));
   const courierCharge=(emptyOrder||pickup||courierIncluded)?0:bus?GPZ_BUS_RICKSHAW:
-    payment==="cod"?(codRatePending?0:window.GPZForwardCOD.round100(liveRate)):prepaidCourier;
+    payment==="cod"?Math.ceil(chargeableKg*2)*(GPZ_COD_RATE_PER_KG/2):prepaidCourier;
   const courierRateSource=pickup?"Shop Pickup":bus?"Bus rickshaw":ruralPostal?"Fixed Rural India Post rate":
-    courierIncluded?"Included in M88 coupon offer":codRatePending?"Delhivery COD quote required":
+    courierIncluded?"Included in M88 coupon offer":payment==="cod"?"Delhivery COD fixed weight rate":
     liveRate?"Delhivery Live API":bigshipRate?"Bigship selected rate":"Configured estimate";
   const invoiceIncluded=gpzInvoice();
   gpzUpdatePaymentQr(invoiceIncluded);
@@ -1555,10 +1554,10 @@ function computeTotals(){
   const grandTotal=totalBeforeVas+vasCharge;
   const advanceAmount=ratePending?0:payment==="cod"?(m88Offer?Math.min(grandTotal,600*couponItems.reduce((n,i)=>n+(Number(i.quantity)||1),0)):Math.min(grandTotal,500)):grandTotal;
   const restAmount=payment==="cod"&&!ratePending?Math.max(0,grandTotal-advanceAmount):0;
-  gpzCurrentOrder={source:GPZ_PARAMS.get("source")==="cart"?"cart":"direct",deliveryArea:rural?"Rural":"Urban",postalRatePending,codRatePending,ratePending,postalWeightGrams:packedWeight,items,productTotal,addonsTotal,totalWeight,totalQuantity,packingWeight,packedWeight,
+  gpzCurrentOrder={source:GPZ_PARAMS.get("source")==="cart"?"cart":"direct",deliveryArea:rural?"Rural":"Urban",postalRatePending,ratePending,postalWeightGrams:packedWeight,items,productTotal,addonsTotal,totalWeight,totalQuantity,packingWeight,packedWeight,
     boxDimensions,actualKg,volumetricKg,usesVolumetric,chargeableKg,paymentMode:payment,fulfillment:pickup?"pickup":(bus?"bus":"courier"),deliveryMode:pickup?"pickup":(bus?"bus":"courier"),busDestination:busDestination,busFarePaidToOperator:bus,busRickshawCharge:bus&&!emptyOrder?GPZ_BUS_RICKSHAW:0,deliverySpeed:pickup?"Shop Pickup":(bus?"Bus dispatch":speed),courier:pickup?"Shop Pickup":(bus?"Bus — "+(busDestination||"Select destination"):courier),
     courierBaseCharge:courierCharge,courierGst:0,courierCharge,courierRateSource,
-    courierEstimate:!liveRate&&!bigshipRate&&!ruralPostal&&!pickup&&!bus&&!courierIncluded,gstInvoiceIncluded:invoiceIncluded,productGst,
+    courierEstimate:payment==="prepaid"&&!liveRate&&!bigshipRate&&!ruralPostal&&!pickup&&!bus&&!courierIncluded,gstInvoiceIncluded:invoiceIncluded,productGst,
     discountApplied:appliedDiscount,couponApplied:gpzVerifiedCoupon,discountCode:appliedDiscount?(document.getElementById("couponCode").value||"").trim():"",specialM88Offer:m88Offer,courierIncluded,
     discountedProducts,amountBeforeGst,totalBeforeVas,vasApplies,vasCharge,grandTotal:ratePending?null:grandTotal,
     // User-facing Base Price is deliberately GST-exclusive and follows:
@@ -1583,7 +1582,7 @@ function computeTotals(){
   document.getElementById("codChoice").style.display=codAvailable?"":"none";
   document.querySelector('input[name="paymentMode"][value="cod"]').disabled=!codAvailable;
   document.getElementById("codNote").textContent=rural?"Rural delivery is prepaid. Shipping charges depend on the selected courier.":bus?"Bus dispatch: full prepaid payment required; bus fare paid directly to bus operator.":m88Offer
-    ? "M88 COD: ₹600 advance per unit. Delivery charges depend on the Delhivery COD quote."
+    ? "M88 COD: ₹600 advance per unit. Delivery is charged at the Delhivery COD weight rate."
     : codAvailable?"COD available. Shipping depends on destination city and packed weight.":"COD is available when products + add-ons total is ₹1,300 or more."
   const showCoupon=couponItems.some(i=>['m88','gamebox'].includes(i.couponCategory));
   document.body.classList.toggle('gpz-coupon-checkout',showCoupon);
@@ -1620,11 +1619,6 @@ function computeTotals(){
   document.getElementById('sumRateSourceLabel').textContent=bus?'Bus Fare':'Courier Rate Source';
   const bigshipStatus=document.getElementById("bigshipRateStatus");
   if(bigshipStatus)bigshipStatus.textContent=bigshipRate?`✅ Bigship rate ${gpzMoney(bigshipRate)} लागू है (${payment==="cod"?"COD next ₹100 round":"prepaid next ₹10 round"}).`:`Bigship calculator order का PIN, box, weight, payment mode और invoice amount अपने आप लेगा।`;
-  const codNotice=document.getElementById("codCityRateNotice");
-  if(codNotice){
-    codNotice.style.display=codRatePending?"block":"none";
-    codNotice.textContent=codRatePending?"Delhivery COD charge confirm करने के लिए WhatsApp पर quote माँगें।":"";
-  }
   document.getElementById("restLabel").style.display=payment==="cod"?"":"none";
   document.getElementById("sumRest").style.display=payment==="cod"?"":"none";
   const paymentNote=payment==="cod"?"COD Payment":(invoiceIncluded?"GST Invoice Payment":"Prepaid Order");
@@ -1634,7 +1628,6 @@ function computeTotals(){
   payNow.style.pointerEvents=(emptyOrder||busStopMissing)?'none':'';
   payNow.style.opacity=(emptyOrder||busStopMissing)?'0.45':'';
   document.getElementById("paymentQrImage").closest(".card").hidden=ratePending;
-  document.getElementById("gpzSubmitOrder").textContent=codRatePending?"Request courier quote on WhatsApp":"Submit final order on WhatsApp";
   if(busStopMissing)document.getElementById('gpzBusFareNote').textContent='Select a bus destination first. Rickshaw ₹40 is added to this order; bus fare is paid separately to the bus operator.';
   else document.getElementById('gpzBusFareNote').innerHTML='<b>Shop to Bus Stand — Rickshaw Charge: ₹40</b> (included in order). <b>Bus fare paid directly to bus operator</b>; not included in order. Bus booking/dispatch is subject to confirmation.';
   if(ratePending){
@@ -1703,7 +1696,6 @@ function gpzEnquiryText(data){
   ...weights.map(([name,value])=>name+': '+value),
   ...entries.map(([name,value])=>name+': '+value),
   ...(pendingRate?[
-    ...(o.codRatePending?['Estimated box: '+o.boxDimensions.join(' × ')+' cm']:[]),
     'GAMES PLANET FINAL ORDER TOTAL: PENDING SHIPPING QUOTE',
     'Pay Now / Advance: PENDING'
   ]:[
@@ -1715,8 +1707,7 @@ function gpzEnquiryText(data){
       pickup?['Pickup from Games Planet. No courier/transport charge.']:
       pendingPostal?['Postal weight exceeds 2kg. No rate has been configured for this weight.','Postage and final total must be confirmed manually before payment or dispatch.','Rural orders are PREPAID only; COD is unavailable.']:
       isPostal?['Postal postage is included in the amount above and is based on actual packed weight.','Rural postal orders require full prepaid payment.']:
-      o.codRatePending?['Please confirm the Delhivery COD courier charge and final order total.']:
-      o.paymentMode==='cod'?['COD courier charge is based on the Delhivery quote.']:
+      o.paymentMode==='cod'?['COD courier charge is based on the billed parcel weight.']:
       ['Prepaid courier charges are an estimate for the selected service and destination.']),
   ...(pendingPostal?['Please confirm postal charge before accepting payment or booking.']:['Please confirm final delivery charge before booking.'])
  ].join('\n');
@@ -1732,9 +1723,8 @@ function gpzRenderDeliveryEnquiry(alreadyComputed=false){
  const info=isBus?'<div class="gp-enquiry-warning"><b>Bus Fare is NOT included.</b> Games Planet से बस स्टैंड तक ₹40 ही इस ऑर्डर में जुड़ा है। इसके आगे बस ऑपरेटर का वास्तविक किराया ग्राहक अलग देगा। किराया पता चलने पर ही पूरे रास्ते का final total बताया जा सकता है। Bus से भेजने के लिए Prepaid जरूरी है।</div>'
  :pickup?'<div class="gp-enquiry-info">Shop Pickup: delivery charge ₹0 और courier VAS ₹0।</div>'
  :pendingPostal?'<div class="gp-enquiry-warning"><b>Postal rate pending:</b> Packed parcel exceeds 2kg. Post Office/Speed Post charge has not been confirmed. Product subtotal is NOT the final order total; do not accept payment until postage is confirmed.</div>'
- :o.codRatePending?'<div class="gp-enquiry-warning">Send a WhatsApp enquiry to confirm the Delhivery COD charge.</div>'
  :isPostal?'<div class="gp-enquiry-info"><b>Postal delivery:</b> Prepaid only. Postage is calculated from packed weight and included in the total.</div>'
- :o.paymentMode==='cod'?'<div class="gp-enquiry-info"><b>COD courier:</b> Charge based on the Delhivery quote.</div>'
+ :o.paymentMode==='cod'?'<div class="gp-enquiry-info"><b>COD courier:</b> Charge based on the billed parcel weight.</div>'
  :'<div class="gp-enquiry-info"><b>Prepaid courier:</b> Delivery charge is an estimate until final courier booking.</div>';
  host.innerHTML='<div class="gp-enquiry-info"><b>'+gpzEscape(isBus?'Bus Stand':pickup?'Shop Pickup':'Courier')+' · '+gpzEscape(destination)+'</b><div>'+gpzEscape(o.paymentMode.toUpperCase())+' · '+(pickup?'No transport':isBus?'Shop to Bus Stand':'Courier: '+gpzEscape(o.courier))+'</div></div>'+
  '<div class="gp-enquiry-items">'+itemLines+'</div>'+
@@ -1759,12 +1749,6 @@ function gpzEnquirySelectMode(next){
 function gpzSendDeliveryCostEnquiry(){
  const data=gpzEnquiryData();if(!data||!data.o?.items?.length){alert('Please add products first.');return;}
  if(data.isBus&&!data.o.busDestination){alert('Please select the bus destination first.');document.getElementById('gpDeliveryEnquiryDialog')?.close();document.getElementById('gpzBusDestination')?.focus();return;}
-  if(data.o.codRatePending&&!/^\d{6}$/.test(data.pin)){
-    alert('Enter your six-digit PIN code to request a Delhivery COD quote.');
-    document.getElementById('gpDeliveryEnquiryDialog')?.close();
-    document.getElementById('pincode')?.focus();
-    return;
-  }
   const url='https://wa.me/917983624797?text='+encodeURIComponent(gpzEnquiryText(data));
  // Direct user interaction; no intermediate empty popup or server wait.
  window.location.href=url;
@@ -1900,7 +1884,6 @@ function buildWhatsAppTemplate(){
 }
 function submitOrder(){
   syncCourierOptions();
-  if(gpzCurrentOrder?.codRatePending){gpzOpenDeliveryEnquiry();return;}
   if(gpzCurrentOrder?.postalRatePending){alert('Packed weight above 2kg: postal charge must be confirmed before submission.');return;}
   if(gpzIsRuralDestination()&&gpzCurrentOrder?.fulfillment!=="pickup"&&gpzCurrentOrder?.paymentMode!=="prepaid"){
     alert("Rural orders must be fully prepaid.");return;
