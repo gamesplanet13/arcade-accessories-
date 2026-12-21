@@ -318,7 +318,7 @@ body.gpz-coupon-checkout #couponCodNotice{display:none!important}
       <label class="choice"><input type="radio" name="paymentMode" value="prepaid" checked onchange="setMode('prepaid')"> 🟢 Prepaid</label>
       <label class="choice" id="codChoice"><input type="radio" name="paymentMode" value="cod" onchange="setMode('cod')"> 🟠 Cash on Delivery</label>
     </div>
-    <div class="hint" id="codNote">COD केवल ₹1,300 या अधिक product value पर उपलब्ध है। Advance: ₹500।</div>
+    <div class="hint" id="codNote">COD केवल ₹1,300 या अधिक product value पर उपलब्ध है। Advance: न्यूनतम ₹500 या कुल courier charge, जो अधिक हो।</div>
   </div>
 
   <div class="card" id="gpzDeliveryCard">
@@ -1552,7 +1552,7 @@ function computeTotals(){
   const vasApplies=!emptyOrder&&!m88Offer&&!pickup&&!bus&&courier==="Delhivery.com";
   const vasCharge=vasApplies&&!ratePending?Math.ceil(totalBeforeVas*GPZ_VAS_RATE):0;
   const grandTotal=totalBeforeVas+vasCharge;
-  const advanceAmount=ratePending?0:payment==="cod"?(m88Offer?Math.min(grandTotal,600*couponItems.reduce((n,i)=>n+(Number(i.quantity)||1),0)):Math.min(grandTotal,500)):grandTotal;
+  const advanceAmount=ratePending?0:payment==="cod"?(m88Offer?Math.min(grandTotal,600*couponItems.reduce((n,i)=>n+(Number(i.quantity)||1),0)):Math.min(grandTotal,Math.max(500,courierCharge))):grandTotal;
   const restAmount=payment==="cod"&&!ratePending?Math.max(0,grandTotal-advanceAmount):0;
   gpzCurrentOrder={source:GPZ_PARAMS.get("source")==="cart"?"cart":"direct",deliveryArea:rural?"Rural":"Urban",postalRatePending,ratePending,postalWeightGrams:packedWeight,items,productTotal,addonsTotal,totalWeight,totalQuantity,packingWeight,packedWeight,
     boxDimensions,actualKg,volumetricKg,usesVolumetric,chargeableKg,paymentMode:payment,fulfillment:pickup?"pickup":(bus?"bus":"courier"),deliveryMode:pickup?"pickup":(bus?"bus":"courier"),busDestination:busDestination,busFarePaidToOperator:bus,busRickshawCharge:bus&&!emptyOrder?GPZ_BUS_RICKSHAW:0,deliverySpeed:pickup?"Shop Pickup":(bus?"Bus dispatch":speed),courier:pickup?"Shop Pickup":(bus?"Bus — "+(busDestination||"Select destination"):courier),
@@ -1583,7 +1583,7 @@ function computeTotals(){
   document.querySelector('input[name="paymentMode"][value="cod"]').disabled=!codAvailable;
   document.getElementById("codNote").textContent=rural?"Rural delivery is prepaid. Shipping charges depend on the selected courier.":bus?"Bus dispatch: full prepaid payment required; bus fare paid directly to bus operator.":m88Offer
     ? "M88 COD: ₹600 advance per unit. Delivery is charged at the Delhivery COD weight rate."
-    : codAvailable?"COD available. Shipping depends on destination city and packed weight.":"COD is available when products + add-ons total is ₹1,300 or more."
+    : codAvailable?"COD available. Advance: ₹500 minimum or the total courier charge, whichever is higher. Shipping depends on destination city and packed weight.":"COD is available when products + add-ons total is ₹1,300 or more."
   const showCoupon=couponItems.some(i=>['m88','gamebox'].includes(i.couponCategory));
   document.body.classList.toggle('gpz-coupon-checkout',showCoupon);
   document.getElementById("couponCard").hidden=!showCoupon;
