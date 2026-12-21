@@ -1556,7 +1556,9 @@ function computeTotals(){
   const vasApplies=false;
   const vasCharge=0;
   const grandTotal=totalBeforeVas+vasCharge;
-  const advanceAmount=ratePending?0:payment==="cod"?(m88Offer?Math.min(grandTotal,600*couponItems.reduce((n,i)=>n+(Number(i.quantity)||1),0)):Math.min(grandTotal,Math.max(500,courierCharge))):grandTotal;
+  // PS2 console / setup orders: ₹1000 minimum or 10% of the complete order, whichever is greater.
+  const ps2AdvanceOrder=items.some(i=>i.serviceCode==='PS2_INSPECTION'||i.storeSource==='ps2')||GPZ_PARAMS.get('storeSource')==='ps2';
+  const advanceAmount=ratePending?0:payment==="cod"?(ps2AdvanceOrder?Math.min(grandTotal,Math.max(1000,Math.ceil(grandTotal*0.10))):m88Offer?Math.min(grandTotal,600*couponItems.reduce((n,i)=>n+(Number(i.quantity)||1),0)):Math.min(grandTotal,Math.max(500,courierCharge))):grandTotal;
   const restAmount=payment==="cod"&&!ratePending?Math.max(0,grandTotal-advanceAmount):0;
   gpzCurrentOrder={source:GPZ_PARAMS.get("source")==="cart"?"cart":"direct",deliveryArea:rural?"Rural":"Urban",postalRatePending,ratePending,postalWeightGrams:packedWeight,items,productTotal,addonsTotal,totalWeight,totalQuantity,packingWeight,packedWeight,
     boxDimensions,actualKg,volumetricKg,usesVolumetric,chargeableKg,paymentMode:payment,fulfillment:pickup?"pickup":(bus?"bus":"courier"),deliveryMode:pickup?"pickup":(bus?"bus":"courier"),busDestination:busDestination,busFarePaidToOperator:bus,busRickshawCharge:bus&&!emptyOrder?GPZ_BUS_RICKSHAW:0,deliverySpeed:pickup?"Shop Pickup":(bus?"Bus dispatch":speed),courier:pickup?"Shop Pickup":(bus?"Bus — "+(busDestination||"Select destination"):courier),
@@ -1585,9 +1587,9 @@ function computeTotals(){
   const codAvailable=!pickup&&!bus&&!rural&&productTotal>=GPZ_COD_MIN;
   document.getElementById("codChoice").style.display=codAvailable?"":"none";
   document.querySelector('input[name="paymentMode"][value="cod"]').disabled=!codAvailable;
-  document.getElementById("codNote").textContent=rural?"Rural delivery is prepaid. Shipping charges depend on the selected courier.":bus?"Bus dispatch: full prepaid payment required; bus fare paid directly to bus operator.":m88Offer
+  document.getElementById("codNote").textContent=rural?"Rural delivery is prepaid. Shipping charges depend on the selected courier.":bus?"Bus dispatch: full prepaid payment required; bus fare paid directly to bus operator.":m88Offer&&!ps2AdvanceOrder
     ? "M88 COD: ₹600 advance per unit. Delivery is charged at the Delhivery COD weight rate."
-    : codAvailable?"COD available. Advance: ₹500 minimum or the total courier charge, whichever is higher. Shipping depends on destination city and packed weight.":"COD is available when products + add-ons total is ₹1,300 or more."
+    : codAvailable?(ps2AdvanceOrder?"PS2 COD: Advance ₹1,000 minimum or 10% of the final order amount, whichever is higher.":"COD available. Advance: ₹500 minimum or the total courier charge, whichever is higher. Shipping depends on destination city and packed weight."):"COD is available when products + add-ons total is ₹1,300 or more."
   const showCoupon=couponItems.some(i=>['m88','gamebox'].includes(i.couponCategory));
   document.body.classList.toggle('gpz-coupon-checkout',showCoupon);
   document.getElementById("couponCard").hidden=!showCoupon;
