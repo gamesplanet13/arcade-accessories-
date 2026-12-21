@@ -1149,8 +1149,10 @@ const GPZ_POSTAL_COURIERS=["Post Office","Speed Post"];
 const GPZ_AIR=["Trackon.in","ShreeMaruti.com"];
 const GPZ_PRIME=["Trackon.in","ShreeMaruti.com"];
 const GPZ_COD=["Delhivery.com"];
-const GPZ_VAS_RATE=0.025;
-const GPZ_COD_RATE_PER_KG=650;
+const GPZ_DELHIVERY_PREPAID_PER_KG=200;
+const GPZ_COD_RATE_PER_KG=333;
+// Store rates include the 2.5% VAS. Bill in half-kilogram slabs, rounded up to a whole rupee.
+function gpzDelhiveryStoreRate(payment,kg){const slabs=Math.max(1,Math.ceil((Math.max(.5,Number(kg)||0)-0.000001)*2));return Math.ceil(slabs*(payment==='cod'?GPZ_COD_RATE_PER_KG:GPZ_DELHIVERY_PREPAID_PER_KG)/2);}
 const GPZ_FIVE_STATES=["delhi","rajasthan","uttarakhand","uttar pradesh","punjab"];
 let gpzLiveDelhiveryQuote=null;
 let gpzLiveQuoteTimer=0;
@@ -1337,6 +1339,7 @@ function gpzPostalRate(courier,packedKg){
 }
 function gpzCourierRate(courier,speed,payment,kg){
   if(courier==="Post Office"||courier==="Speed Post")return gpzPostalRate(courier,kg)??0;
+  if(courier==='Delhivery.com')return gpzDelhiveryStoreRate(payment,kg);
   const billedKg=Math.max(1,Math.ceil(kg));
   if(speed==="prime") return billedKg*(courier==="ShreeMaruti.com"?250:200);
   if(speed==="air") return billedKg*150;
@@ -1535,31 +1538,32 @@ function computeTotals(){
   const postalRatePending=postalQuote===null;
   const ratePending=postalRatePending;
   const courierIncluded=m88Offer&&!bus&&!rural&&payment==="prepaid";
-  const prepaidCourier=ruralPostal?(postalQuote??0):(bigshipRate||(liveRate?Math.ceil(liveRate/10)*10:gpzCourierRate(courier,speed,'prepaid',chargeableKg)));
+  const prepaidCourier=ruralPostal?(postalQuote??0):courier==='Delhivery.com'?gpzDelhiveryStoreRate('prepaid',chargeableKg):(bigshipRate||(liveRate?Math.ceil(liveRate/10)*10:gpzCourierRate(courier,speed,'prepaid',chargeableKg)));
   const courierCharge=(emptyOrder||pickup||courierIncluded)?0:bus?GPZ_BUS_RICKSHAW:
-    payment==="cod"?Math.ceil(chargeableKg*2)*(GPZ_COD_RATE_PER_KG/2):prepaidCourier;
+    payment==="cod"?gpzDelhiveryStoreRate('cod',chargeableKg):prepaidCourier;
   const courierRateSource=pickup?"Shop Pickup":bus?"Bus rickshaw":ruralPostal?"Fixed Rural India Post rate":
-    courierIncluded?"Included in M88 coupon offer":payment==="cod"?"Delhivery COD fixed weight rate":
+    courierIncluded?"Included in M88 coupon offer":courier==='Delhivery.com'?"Games Planet Delhivery weight rate — VAS included":
     liveRate?"Delhivery Live API":bigshipRate?"Bigship selected rate":"Configured estimate";
   const invoiceIncluded=gpzInvoice();
   gpzUpdatePaymentQr(invoiceIncluded);
   // Billing order:
   // Products + add-ons + courier - discount + GST = total before VAS.
-  // VAS is calculated on that total, then added to make the final amount.
+  // Delhivery's store shipping rates already include VAS; never add it again.
   const amountBeforeGst=Math.max(0,productTotal+courierCharge-appliedDiscount);
   const productGst=invoiceIncluded?(m88Offer?Math.round(amountBeforeGst*18/118):Math.ceil(amountBeforeGst*.18)):0;
   const totalBeforeVas=amountBeforeGst+(m88Offer?0:productGst);
-  const vasApplies=!emptyOrder&&!m88Offer&&!pickup&&!bus&&courier==="Delhivery.com";
-  const vasCharge=vasApplies&&!ratePending?Math.ceil(totalBeforeVas*GPZ_VAS_RATE):0;
+  const vasIncluded=!emptyOrder&&!pickup&&!bus&&courier==='Delhivery.com';
+  const vasApplies=false;
+  const vasCharge=0;
   const grandTotal=totalBeforeVas+vasCharge;
   const advanceAmount=ratePending?0:payment==="cod"?(m88Offer?Math.min(grandTotal,600*couponItems.reduce((n,i)=>n+(Number(i.quantity)||1),0)):Math.min(grandTotal,Math.max(500,courierCharge))):grandTotal;
   const restAmount=payment==="cod"&&!ratePending?Math.max(0,grandTotal-advanceAmount):0;
   gpzCurrentOrder={source:GPZ_PARAMS.get("source")==="cart"?"cart":"direct",deliveryArea:rural?"Rural":"Urban",postalRatePending,ratePending,postalWeightGrams:packedWeight,items,productTotal,addonsTotal,totalWeight,totalQuantity,packingWeight,packedWeight,
     boxDimensions,actualKg,volumetricKg,usesVolumetric,chargeableKg,paymentMode:payment,fulfillment:pickup?"pickup":(bus?"bus":"courier"),deliveryMode:pickup?"pickup":(bus?"bus":"courier"),busDestination:busDestination,busFarePaidToOperator:bus,busRickshawCharge:bus&&!emptyOrder?GPZ_BUS_RICKSHAW:0,deliverySpeed:pickup?"Shop Pickup":(bus?"Bus dispatch":speed),courier:pickup?"Shop Pickup":(bus?"Bus — "+(busDestination||"Select destination"):courier),
     courierBaseCharge:courierCharge,courierGst:0,courierCharge,courierRateSource,
-    courierEstimate:payment==="prepaid"&&!liveRate&&!bigshipRate&&!ruralPostal&&!pickup&&!bus&&!courierIncluded,gstInvoiceIncluded:invoiceIncluded,productGst,
+    courierEstimate:payment==="prepaid"&&courier!=='Delhivery.com'&&!liveRate&&!bigshipRate&&!ruralPostal&&!pickup&&!bus&&!courierIncluded,gstInvoiceIncluded:invoiceIncluded,productGst,
     discountApplied:appliedDiscount,couponApplied:gpzVerifiedCoupon,discountCode:appliedDiscount?(document.getElementById("couponCode").value||"").trim():"",specialM88Offer:m88Offer,courierIncluded,
-    discountedProducts,amountBeforeGst,totalBeforeVas,vasApplies,vasCharge,grandTotal:ratePending?null:grandTotal,
+    discountedProducts,amountBeforeGst,totalBeforeVas,vasApplies,vasIncluded,vasCharge,grandTotal:ratePending?null:grandTotal,
     // User-facing Base Price is deliberately GST-exclusive and follows:
     // all products + add-ons + courier + VAS. Discount/GST are shown separately.
     basePriceDisplay:productTotal+courierCharge+vasCharge,
@@ -1610,7 +1614,7 @@ function computeTotals(){
     sumBox:boxDimensions.join(" × ")+" cm",sumActual:actualKg.toFixed(2)+"kg",sumVolumetric:usesVolumetric?volumetricKg.toFixed(2)+"kg":"Not applicable for "+courier,
     sumChargeable:bus?"Bus — charged by operator":chargeableKg.toFixed(2)+"kg",sumCourierBase:gpzMoney(courierCharge),sumCourierGst:gpzMoney(0),
     sumCourier:ratePending?'Quote required':gpzMoney(courierCharge)+(courierIncluded?' (included in offer)':''),
-    sumRateSource:courierRateSource,sumVas:ratePending&&vasApplies?'Pending':gpzMoney(vasCharge),
+    sumRateSource:courierRateSource,sumVas:vasIncluded?'Included in courier':gpzMoney(vasCharge),
     sumGrand:ratePending?'Pending courier quote':gpzMoney(grandTotal),
     sumPaid:ratePending?'Pending':gpzMoney(advanceAmount),sumRest:ratePending?'Pending':gpzMoney(restAmount)};
   Object.entries(values).forEach(([id,value])=>document.getElementById(id).textContent=value);
@@ -1679,7 +1683,7 @@ function gpzEnquiryData(recompute=true){
   ...(discount?[['Discount','−'+cash(discount)]]:[]),
   [isBus?'Shop → Bus Stand Rickshaw':pickup?'Shop Pickup':isPostal?o.courier+' (packed '+o.packedWeight+'g)':'Courier ('+o.deliverySpeed+')',pendingRate?'Rate confirmation required':cash(o.courierCharge)],
   ...(o.gstInvoiceIncluded?[['GST '+(o.specialM88Offer?'(included in offer)':'(18% invoice)'),pendingRate?'Pending':o.specialM88Offer?'Already included':cash(o.productGst)]]:[]),
-  ['VAS / handling (2.5%)',pendingRate&&o.vasApplies?'Pending':cash(o.vasCharge)]
+  ['VAS / handling (2.5%)',o.vasIncluded?'Included in courier — ₹0 extra':cash(o.vasCharge)]
  ];
  return {o,isBus,pickup,isPostal,pendingPostal,pendingRate,city,pin,destination,cash,weights,entries};
 }
@@ -1873,7 +1877,7 @@ function buildWhatsAppTemplate(){
     `GST Invoice (18%): ${o.gstInvoiceIncluded?(o.specialM88Offer?'Included '+gpzMoney(o.productGst):"+"+gpzMoney(o.productGst)):gpzMoney(0)+" (Excluded)"}`,
     ...gstCustomerLines,
     `Total Before VAS: ${gpzMoney(o.totalBeforeVas)}`,
-    `VAS (2.5%): ${o.vasApplies?"+"+gpzMoney(o.vasCharge):gpzMoney(0)+" (Not Applicable)"}`,
+    `VAS (2.5%): ${o.vasIncluded?"Included in courier — ₹0 extra":gpzMoney(0)+" (Not Applicable)"}`,
     "",
     `Final Order Total: ${gpzMoney(o.grandTotal)}`,
     `Amount Paid: ${gpzMoney(o.advanceAmount)}`,
