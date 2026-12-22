@@ -464,7 +464,13 @@ function applyStock(records,p){
  for(const variant of p.variants||[]){
   const item=stock.variants?.[variant];
   if(!item)continue;
-  if(isNumber(item.price))p.variantPrices={...p.variantPrices,[variant]:Number(item.price)};
+  // Arcade PS2 price must equal cabinet plus the itemized PS2 setup. Stock data must not restore an old combo.
+  const data=root.GP_SETUP_DATA;
+  const ps2Part=id=>data?.ps2?.find(x=>x.id===id)?.price;
+  const ps2Total=[data?.ps2ConsolePrice,data?.ps2IncludedCardPrice,ps2Part('adapter'),ps2Part('av'),data?.ps2Packs?.find(x=>x.id==='64')?.top];
+  if(p.systemModes?.[variant]==='ps2'&&ps2Total.every(isNumber))
+   p.variantPrices={...p.variantPrices,[variant]:Number(p.price)+ps2Total.reduce((sum,x)=>sum+Number(x),0)};
+  else if(isNumber(item.price))p.variantPrices={...p.variantPrices,[variant]:Number(item.price)};
   if(isNumber(item.stock))p.variantStocks={...p.variantStocks,[variant]:Math.max(0,Number(item.stock))};
  }
 }
