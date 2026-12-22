@@ -470,6 +470,7 @@ function applyStock(records,p){
   const ps2Total=[data?.ps2ConsolePrice,data?.ps2IncludedCardPrice,ps2Part('adapter'),ps2Part('av'),data?.ps2Packs?.find(x=>x.id==='64')?.top];
   if(p.systemModes?.[variant]==='ps2'&&ps2Total.every(isNumber))
    p.variantPrices={...p.variantPrices,[variant]:Number(p.price)+ps2Total.reduce((sum,x)=>sum+Number(x),0)};
+  else if(/^cpu-[1-6]$/.test(p.systemModes?.[variant]||'')&&root.GPCPU){root.GPCPU.applyPriceCatalog(records);p.variantPrices={...p.variantPrices,[variant]:Number(p.price)+root.GPCPU.calculate(root.GPCPU.preset(p.systemModes[variant].slice(4))).total};}
   else if(isNumber(item.price))p.variantPrices={...p.variantPrices,[variant]:Number(item.price)};
   if(isNumber(item.stock))p.variantStocks={...p.variantStocks,[variant]:Math.max(0,Number(item.stock))};
  }
