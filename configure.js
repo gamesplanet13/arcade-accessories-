@@ -1,11 +1,11 @@
-(function(){'use strict';if(new URLSearchParams(location.search).get('type')==='ps2'){location.replace('https://gamesplanet13.github.io/ps2/');return;}const cpuQuery=new URLSearchParams(location.search);if((!cpuQuery.get('type')||cpuQuery.get('type')==='cpu')&&!cpuQuery.get('edit')){location.replace('cpu-setup.html');return;}const D=window.GP_SETUP_DATA,E=GPSetup,esc=E.escape,m=E.money,$=id=>document.getElementById(id);const requested=new URLSearchParams(location.search).get('type'),type=['cpu','arcade','ps2'].includes(requested)?requested:'cpu';let state={hdmi:'1.5',cpu:'1',box:'mini',system:'base',tv:'none',accessories:{},drives:[],ps2Mode:'console',storage:'64',controllers:1,pack:'top',cardType:'fmcb'};let editing=null;const edit=new URLSearchParams(location.search).get('edit');let saved=[];try{saved=JSON.parse(localStorage.getItem('gp_configured_sets')||'[]')}catch(_){}if(edit){const found=saved.find(x=>x.id===edit&&x.type===type);if(found){state=found.selection;editing=edit}}
+(function(){'use strict';if(new URLSearchParams(location.search).get('type')==='ps2'){location.replace('https://gamesplanet13.github.io/ps2/');return;}const cpuQuery=new URLSearchParams(location.search);if(cpuQuery.get('type')==='arcade'&&!cpuQuery.get('edit')){location.replace('https://gamesplanet13.github.io/Gamesplanet_in/#shop/arcade-box');return;}if((!cpuQuery.get('type')||cpuQuery.get('type')==='cpu')&&!cpuQuery.get('edit')){location.replace('cpu-setup.html');return;}const D=window.GP_SETUP_DATA,E=GPSetup,esc=E.escape,m=E.money,$=id=>document.getElementById(id);const requested=new URLSearchParams(location.search).get('type'),type=['cpu','arcade','ps2'].includes(requested)?requested:'cpu';let state={hdmi:'1.5',cpu:'1',box:'mini',system:'base',tv:'none',accessories:{},drives:[],ps2Mode:'console',storage:'64',controllers:1,pack:'top',cardType:'fmcb'};let editing=null;const edit=new URLSearchParams(location.search).get('edit');let saved=[];try{saved=JSON.parse(localStorage.getItem('gp_configured_sets')||'[]')}catch(_){}if(edit){const found=saved.find(x=>x.id===edit&&x.type===type);if(found){state=found.selection;editing=edit}}
 state=Object.assign({ps2Mode:'console',storage:'64',controllers:1,pack:'top',cardType:'fmcb',accessories:{},drives:[]},state);
 // PS2 inside an Arcade Box is a distinct configurable bundle; do not
 // re-use the console-only PS2 page's unrelated selector state.
 state.arcadePs2=Object.assign({video:'av',hdmiCable:false,storage:'64',pack:'top',card:'fmcb',warranty:'0',controllerType:'wired',controllersQty:0,extras:{}},state.arcadePs2||{});
 state.arcadePs2.extras={...(state.arcadePs2.extras||{})};state.arcadePs2.card='fmcb';
-if(state.cpu==='2')state.cpu='1';if(state.cpu==='4')state.cpu='3';
-if(state.system==='cpu-2')state.system='cpu-1';if(state.system==='cpu-4')state.system='cpu-3';
+state.cpu='1';
+if(/^cpu-[2-6]$/.test(state.system))state.system='cpu-1';
 document.querySelector(`[data-type="${type}"]`).classList.add('active');
 function drives(){return '<div class="block"><h2>Additional external game drives</h2><p class="note">These are extra drives. The storage already included in your CPU set stays included.</p>'+D.drives.map(d=>d.price===null?`<div class="addon"><span>${esc(d.name)}</span><img class="addon-image" src="${d.image}" alt="${esc(d.name)}"><a class="enquiry" href="https://wa.me/917983624797?text=${encodeURIComponent('Please confirm the selling price for 1TB USB HDD with games.')}">Ask price</a></div>`:`<div class="addon"><label><input type="checkbox" data-drive="${d.id}" ${state.drives.includes(d.id)?'checked':''}> ${esc(d.name)}</label><img class="addon-image" src="${d.image}" alt="${esc(d.name)}"><b>${m(d.price)}</b></div>`).join('')+'</div>'}
 
@@ -81,7 +81,7 @@ function arcadeSystems(){
  const ps2Total=E.calculate(D,'arcade',{...state,system:'ps2',tv:'none'}).total;
  const selected=state.system||'base';
  const category=selected.startsWith('cpu-')?'cpu':selected;
- const cpuNames={1:['Ready CPU 1','i3 3rd Gen · 4GB DDR3'],3:['Ready CPU 2','i5 3rd Gen · 4GB DDR3'],5:['Ready CPU 3','i5 6th Gen · 8GB DDR4'],6:['Ready CPU 4','i5 6th Gen · 8GB DDR4 · GT740 4GB']};
+ const cpuNames={1:['CPU Version 1','i3 3rd Gen · 4GB DDR3'],3:['Ready CPU 2','i5 3rd Gen · 4GB DDR3'],5:['Ready CPU 3','i5 6th Gen · 8GB DDR4'],6:['Ready CPU 4','i5 6th Gen · 8GB DDR4 · GT740 4GB']};
  const cpuOptions=D.cpu.filter(c=>Object.hasOwn(cpuNames,Number(c.id))).map(c=>{
   const model=Number(c.id),setup={...GPCPU.preset(c.id),hdmi:'1.5'};
   const total=GPCPU.calculate(setup).total,id='cpu-'+c.id;
@@ -92,19 +92,19 @@ function arcadeSystems(){
   {id:'base',symbol:'▣',title:'Only Arcade Box',description:'No gaming console included',price:box.base-adjustment},
   {id:'gamebox',symbol:'🎮',title:'GameBox',description:'With connectors · ready gaming setup',price:box.gamebox-adjustment},
   {id:'ps2',symbol:'🕹',title:'PS2 System',description:'Customise games, memory and accessories',price:ps2Total},
-  {id:'cpu',symbol:'🖥',title:'Gaming CPU',description:'Choose from 4 CPU models',price:selectedCpu.price}
+  {id:'cpu',symbol:'🖥',title:'Gaming CPU',description:'CPU Version 1',price:selectedCpu.price}
  ];
  const cards=systems.map(x=>
   '<button type="button" class="gp-system-card'+(category===x.id?' is-selected':'')+'" data-game-system="'+x.id+'" aria-pressed="'+(category===x.id)+'">'+
   '<span class="gp-system-symbol" aria-hidden="true">'+x.symbol+'</span><span class="gp-system-copy"><strong>'+esc(x.title)+'</strong><small>'+esc(x.description)+'</small></span>'+
   '<span class="gp-system-value"><b>'+m(x.price)+'</b><span>'+(x.id==='cpu'?'Selected set':'Set price')+'</span></span>'+
   '<span class="gp-system-indicator" aria-hidden="true">'+(category===x.id?'✓':'')+'</span></button>').join('');
- const cpuList=category!=='cpu'?'':('<div class="gp-cpu-chooser"><div class="gp-cpu-chooser-head"><h3>Choose your CPU model</h3><small>Each price includes the arcade box, CPU and HDMI cable (Batocera USB optional).</small></div><div class="gp-cpu-option-grid">'+
+ const cpuList=category!=='cpu'?'':('<div class="gp-cpu-chooser"><div class="gp-cpu-chooser-head"><h3>CPU Version 1</h3><small>Each price includes the arcade box, CPU and HDMI cable (Batocera USB optional).</small></div><div class="gp-cpu-option-grid">'+
   cpuOptions.map(x=>'<label class="gp-cpu-option'+(selected===x.id?' is-selected':'')+'"><input type="radio" name="arcadeCpuVersion" value="'+x.id+'" '+(selected===x.id?'checked':'')+'><span class="gp-cpu-option-text"><strong>'+esc(x.label)+'</strong><small>'+esc(x.spec)+'</small></span><b>'+m(x.price)+'</b></label>').join('')+'</div></div>');
  return '<div class="gp-system-picker"><div class="gp-step-label">STEP 2 · GAME SYSTEM</div><div class="gp-system-grid" role="group" aria-label="Choose arcade game system">'+cards+'</div>'+cpuList+
  '<p class="gp-system-help">'+(category==='ps2'?'PS2 accessories and games can be customised in the next section.':category==='cpu'?'CPU setup includes assembled CPU + 1.5m HDMI; Batocera USB optional. Controllers are optional.':category==='gamebox'?'Arcade Box with GameBox and necessary connectors.':'Arcade Box only — no GameBox, PS2 or CPU included.')+'</p></div>';
 }
-function render(){let html='';if(type==='cpu')html='<div class="block"><h2>Choose your CPU Box</h2><div class="choices">'+D.cpu.filter(c=>[1,3,5,6].includes(Number(c.id))).map(c=>`<label class="choice ${state.cpu===c.id?'selected':''}"><input type="radio" name="cpu" value="${c.id}" ${state.cpu===c.id?'checked':''}><img src="images/cpu-box-zebronics.png" alt="Zebronics CPU Box"><strong>${esc(c.name)}</strong><small>${esc(c.spec)}</small><b>${m(c.price)}</b></label>`).join('')+'</div></div>'+drives();
+function render(){let html='';if(type==='cpu')html='<div class="block"><h2>Choose your CPU Box</h2><div class="choices">'+D.cpu.filter(c=>[1].includes(Number(c.id))).map(c=>`<label class="choice ${state.cpu===c.id?'selected':''}"><input type="radio" name="cpu" value="${c.id}" ${state.cpu===c.id?'checked':''}><img src="images/cpu-box-zebronics.png" alt="Zebronics CPU Box"><strong>${esc(c.name)}</strong><small>${esc(c.spec)}</small><b>${m(c.price)}</b></label>`).join('')+'</div></div>'+drives();
 if(type==='arcade')html='<div class="block"><h2>Choose your arcade box</h2><div class="choices">'+D.arcade.map(a=>`<label class="choice ${state.box===a.id?'selected':''}"><input type="radio" name="box" value="${a.id}" ${state.box===a.id?'checked':''}><img src="${a.img}" alt="${esc(a.name)}"><strong>${esc(a.name)}</strong><small>Complete prepared arcade box${a.id==='full'?' with 32 Inch TV • 1 Year TV Warranty':''}</small></label>`).join('')+'</div></div><div class="block gp-system-block"><h2>Choose your game system</h2>'+arcadeSystems()+'</div>';
 if(type==='arcade'){
  if(state.box==='full')html+='<div class="block"><h2>TV option</h2><select id="arcadeTV"><option value="none" '+((state.tv||'none')==='none'?'selected':'')+'>Without TV</option><option value="32" '+(state.tv==='32'?'selected':'')+'>With 32 Inch TV — '+m(GPCPU.displays['32'].price)+'</option></select></div>';

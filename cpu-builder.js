@@ -4,15 +4,14 @@
 // Edit mode deliberately takes precedence so existing saved builds survive.
 const linkedPreset=params.get('preset');
 if(!edit&&mode==='complete'&&/^[1-6]$/.test(linkedPreset||'')){
- s={...C.preset(Number(linkedPreset)),mode:'complete'};
+ s={...C.preset(1),mode:'complete'};
 }
 // All fresh setups start with no pendrive; old preselected USB states are cleared.
 if(!edit&&!s.storageOptionsConfirmed){s.storage='none';s.extraSsd=false;s.usbQty=0;s.extraUsb=false;}
 if(s.storage==='usb'){s.storage='none';s.usbQty=0;s.extraUsb=false;}
 if(!Number.isInteger(Number(s.usbQty))||Number(s.usbQty)<0)s.usbQty=0;
 // Keep old links and saved orders valid, but never show indistinguishable presets.
-if(mode==='complete'&&s.preset==='2')s.preset='1';
-if(mode==='complete'&&s.preset==='4')s.preset='3';
+if(mode==='complete')s.preset='1';
 const cpuAsset=src=>new URL(src,'https://gamesplanet13.github.io/arcade-accessories-/').href;
 // Batocera optional add-on should be one pictured SanDisk Ultra + Batocera icon only.
 C.parts.usb.image='images/sandisk-ultra-user-photo.svg';
@@ -64,20 +63,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cpuImageDialog){e.p
 
 function render(){
 if(mode==='complete'){
- const p=C.preset([1,3,5,6].includes(Number(s.preset))?Number(s.preset):1);
+ const p=C.preset(1);
  s.preset=p.preset;s.board=p.board;s.processor=p.processor;s.ram=p.ram;s.gpu=p.gpu;
  s.cabinet=true;s.smps=true;s.assemble=true;s.hdmi='1.5';
 }
 const hasSSD=s.storage==='ssd'||s.extraSsd;
 if(!hasSSD)s.windows=false;s.fan=true;
 if(mode==='complete'){s.cabinet=true;s.smps=true;s.assemble=true;}s.casePower=s.cabinet?(s.smps?'both':'cabinet'):(s.smps?'smps':'none');let out='';if(mode==='complete'){
- const configCards=[1,3,5,6].map((n,index)=>{
+ const configCards=[1].map((n,index)=>{
   const p=C.preset(n),calc=C.calculate(p);
   const core=n===1?'H61 • Core i3 3rd Gen • DDR3 4GB':n===3?'H61 • Core i5 3rd Gen • DDR3 4GB':n===5?'H110 • Core i5 6th Gen • DDR4 8GB':'H110 • Core i5 6th Gen • DDR4 8GB • GT740 4GB GPU';
   const graphics=n===6?'Dedicated GT740 4GB graphics':'Without dedicated graphics';
-  return '<label class="gp-preset-choice"><input type="radio" name="cpuPreset" data-key="preset" value="'+n+'" '+(s.preset===String(n)?'checked':'')+'><span class="gp-preset-inner"><span class="gp-preset-heading"><strong>Ready CPU '+(index+1)+'</strong><b>'+m(calc.total)+'</b></span><small>'+core+'</small><em>'+graphics+' • Assembled + HDMI 1.5m</em></span></label>';
+  return '<label class="gp-preset-choice"><input type="radio" name="cpuPreset" data-key="preset" value="'+n+'" '+(s.preset===String(n)?'checked':'')+'><span class="gp-preset-inner"><span class="gp-preset-heading"><strong>CPU Version '+(index+1)+'</strong><b>'+m(calc.total)+'</b></span><small>'+core+'</small><em>'+graphics+' • Assembled + HDMI 1.5m</em></span></label>';
  }).join('');
- out+='<div class="card" id="readyCpuModels"><h2>4 Ready CPU Models</h2><p class="muted gp-preset-guide">Choose one fixed assembled PC. Motherboard, processor, RAM and included graphics stay as shown. Need different parts? Use Manual Setup above.</p><div class="gp-preset-grid" role="radiogroup" aria-label="Ready CPU Models">'+configCards+'</div></div>';
+ out+='<div class="card" id="readyCpuModels"><h2>CPU Version 1</h2><p class="muted gp-preset-guide">Version 1 is the fixed assembled PC. Motherboard, processor, RAM and included graphics stay as shown. Need different parts? Use Manual Setup above.</p><div class="gp-preset-grid" role="radiogroup" aria-label="Ready CPU Models">'+configCards+'</div></div>';
 }
 if(mode==='complete'){
  const graphics=s.gpu?' • Dedicated GT740 4GB GPU':' • Onboard graphics';

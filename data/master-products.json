@@ -2013,36 +2013,6 @@
           "stock": 999,
           "lastStockInDate": null,
           "lastStockInQty": 0
-        },
-        "With CPU Box – Version 2": {
-          "price": 13200,
-          "stock": 999,
-          "lastStockInDate": null,
-          "lastStockInQty": 0
-        },
-        "With CPU Box – Version 3": {
-          "price": 14280,
-          "stock": 999,
-          "lastStockInDate": null,
-          "lastStockInQty": 0
-        },
-        "With CPU Box – Version 4": {
-          "price": 14280,
-          "stock": 999,
-          "lastStockInDate": null,
-          "lastStockInQty": 0
-        },
-        "With CPU Box – Version 5": {
-          "price": 23570,
-          "stock": 999,
-          "lastStockInDate": null,
-          "lastStockInQty": 0
-        },
-        "With CPU Box – Version 6": {
-          "price": 28940,
-          "stock": 999,
-          "lastStockInDate": null,
-          "lastStockInQty": 0
         }
       },
       "lastStockInDate": null,
@@ -2080,36 +2050,6 @@
           "stock": 999,
           "lastStockInDate": null,
           "lastStockInQty": 0
-        },
-        "With CPU Box – Version 2": {
-          "price": 18000,
-          "stock": 999,
-          "lastStockInDate": null,
-          "lastStockInQty": 0
-        },
-        "With CPU Box – Version 3": {
-          "price": 19080,
-          "stock": 999,
-          "lastStockInDate": null,
-          "lastStockInQty": 0
-        },
-        "With CPU Box – Version 4": {
-          "price": 19080,
-          "stock": 999,
-          "lastStockInDate": null,
-          "lastStockInQty": 0
-        },
-        "With CPU Box – Version 5": {
-          "price": 28370,
-          "stock": 999,
-          "lastStockInDate": null,
-          "lastStockInQty": 0
-        },
-        "With CPU Box – Version 6": {
-          "price": 33740,
-          "stock": 999,
-          "lastStockInDate": null,
-          "lastStockInQty": 0
         }
       },
       "lastStockInDate": null,
@@ -2144,36 +2084,6 @@
         },
         "With CPU Box – Version 1": {
           "price": 33600,
-          "stock": 999,
-          "lastStockInDate": null,
-          "lastStockInQty": 0
-        },
-        "With CPU Box – Version 2": {
-          "price": 33600,
-          "stock": 999,
-          "lastStockInDate": null,
-          "lastStockInQty": 0
-        },
-        "With CPU Box – Version 3": {
-          "price": 34680,
-          "stock": 999,
-          "lastStockInDate": null,
-          "lastStockInQty": 0
-        },
-        "With CPU Box – Version 4": {
-          "price": 34680,
-          "stock": 999,
-          "lastStockInDate": null,
-          "lastStockInQty": 0
-        },
-        "With CPU Box – Version 5": {
-          "price": 43970,
-          "stock": 999,
-          "lastStockInDate": null,
-          "lastStockInQty": 0
-        },
-        "With CPU Box – Version 6": {
-          "price": 49340,
           "stock": 999,
           "lastStockInDate": null,
           "lastStockInQty": 0
@@ -2773,18 +2683,6 @@
       "updatedAt": null,
       "source": "gamesplanet_in",
       "id": "b4ce3370cf98"
-    },
-    "cpu box - 6 configurations": {
-      "name": "CPU Box — 6 Configurations",
-      "price": 6500,
-      "stock": 999,
-      "variants": {},
-      "lastStockInDate": null,
-      "lastStockInQty": 0,
-      "stockLog": [],
-      "updatedAt": null,
-      "source": "gamesplanet_in",
-      "id": "46a599fe7aac"
     },
     "ps2 black console - build your set": {
       "name": "PS2 Black Console — Build Your Set",
@@ -3664,6 +3562,18 @@
       "updatedAt": null,
       "source": "arcade-accessories-",
       "id": "gp-imported-coin-switch"
+    },
+    "cpu box - version 1": {
+      "name": "CPU Box — Version 1",
+      "price": 6500,
+      "stock": 999,
+      "variants": {},
+      "lastStockInDate": null,
+      "lastStockInQty": 0,
+      "stockLog": [],
+      "updatedAt": null,
+      "source": "gamesplanet_in",
+      "id": "46a599fe7aac"
     }
   },
   "setupPricing": {
