@@ -3646,6 +3646,14 @@
     "arcadeGamebox": 3600,
     "ps2IncludedCard": 469,
     "ps2Opl": 499,
-    "ps2WiredCrystal": 385
+    "ps2WiredCrystal": 385,
+    "ps2Pack32Top": 625,
+    "ps2Pack32Optional": 650,
+    "ps2Warranty3": 400,
+    "ps2Warranty6": 600,
+    "ps2Warranty12": 1000,
+    "ps2Warranty24": 1700,
+    "ps2Multitap": 2500,
+    "ps2BatteryChargerCombo": 999
   }
 }
