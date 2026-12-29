@@ -451,7 +451,10 @@ function unavailableCatalogStatus(status){
  return /^(?:coming[\s_-]+soon|unavailable|out[\s_-]+of[\s_-]+stock)$/i.test(String(status||'').trim());
 }
 const names=p=>[p.name,...(p.catalogAliases||[]),p.legacyName].filter(Boolean);
-const findStock=(stock,p)=>names(p).map(key).map(name=>stock[name]).find(Boolean);
+const findStock=(stock,p)=>{
+ const match=names(p).map(key).map(name=>stock[name]).find(Boolean)||Object.values(stock).find(record=>p.id&&record.id===p.id);
+ return match?.aliasOf?stock[match.aliasOf]||match:match;
+};
 const initialAvailability=new WeakMap();
 function applyStock(records,p){
  const stock=findStock(records,p);

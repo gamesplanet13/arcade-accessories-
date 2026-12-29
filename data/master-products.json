@@ -2,7 +2,7 @@
   "schema": 1,
   "title": "Games Planet central prices and stock",
   "defaultStock": 999,
-  "updatedAt": "2026-12-22T20:30:00+05:30",
+  "updatedAt": "2026-12-29",
   "records": {
     "10 socket extension board": {
       "name": "10 Socket Extension Board",
@@ -368,7 +368,7 @@
     },
     "hdmi cable 1.5 meter": {
       "name": "HDMI Cable 1.5 Meter",
-      "price": 99,
+      "price": 100,
       "stock": 999,
       "variants": {},
       "lastStockInDate": null,
@@ -376,7 +376,8 @@
       "stockLog": [],
       "updatedAt": null,
       "source": "legacy",
-      "id": null
+      "id": null,
+      "aliasOf": "normal hdmi cable - 1.5 meter"
     },
     "hdmi converter for ps2": {
       "name": "HDMI Converter for PS2",
@@ -570,7 +571,8 @@
       "stockLog": [],
       "updatedAt": null,
       "source": "gamesplanet_in",
-      "id": "3579c6c5e6dd"
+      "id": "3579c6c5e6dd",
+      "aliasOf": "ps2 8mb memory card blank"
     },
     "ps2 8mb memory card blank": {
       "name": "PS2 8MB Memory Card Blank",
@@ -594,7 +596,8 @@
       "stockLog": [],
       "updatedAt": null,
       "source": "legacy",
-      "id": null
+      "id": null,
+      "aliasOf": "ps2 black console - build your set"
     },
     "ps2 slim power adapter with power cable": {
       "name": "PS2 Slim Power Adapter with Power Cable",
@@ -764,7 +767,8 @@
       "stockLog": [],
       "updatedAt": null,
       "source": "gamesplanet_in",
-      "id": "577543d2ef6f"
+      "id": "577543d2ef6f",
+      "aliasOf": "ps5 usb-c to usb-c cable"
     },
     "ps5 controller charging cable (usb to c)": {
       "name": "PS5 Controller Charging Cable (USB to C)",
@@ -776,7 +780,8 @@
       "stockLog": [],
       "updatedAt": null,
       "source": "gamesplanet_in",
-      "id": "39e1b10d9b3d"
+      "id": "39e1b10d9b3d",
+      "aliasOf": "ps5 usb-a to usb-c cable"
     },
     "28mm imported arcade push button": {
       "name": "28mm Imported Arcade Push Button",
@@ -1191,7 +1196,7 @@
       "stockLog": [],
       "updatedAt": null,
       "source": "legacy",
-      "id": null
+      "id": "arcade-m22-sd"
     },
     "m33": {
       "name": "M33",
@@ -1203,7 +1208,7 @@
       "stockLog": [],
       "updatedAt": null,
       "source": "legacy",
-      "id": null
+      "id": "arcade-m33"
     },
     "m66 neon": {
       "name": "M66 Neon",
@@ -1215,7 +1220,7 @@
       "stockLog": [],
       "updatedAt": null,
       "source": "legacy",
-      "id": null
+      "id": "arcade-m66-neon"
     },
     "gd20": {
       "name": "GD20",
@@ -1239,7 +1244,7 @@
       "stockLog": [],
       "updatedAt": null,
       "source": "legacy",
-      "id": null
+      "id": "arcade-g11-pro"
     },
     "g10": {
       "name": "G10",
@@ -1515,7 +1520,8 @@
       "stockLog": [],
       "updatedAt": null,
       "source": "legacy",
-      "id": null
+      "id": null,
+      "aliasOf": "h110 ddr4 motherboard"
     },
     "zebronics h110 motherboard": {
       "name": "Zebronics H110 Motherboard",
@@ -3148,7 +3154,8 @@
       "stockLog": [],
       "updatedAt": null,
       "source": "gamesplanet_in",
-      "id": "ffa9fb6b6db4"
+      "id": "ffa9fb6b6db4",
+      "aliasOf": "ps2 slim power adapter with power cable"
     },
     "ps4 controller black (replica)": {
       "name": "PS4 Controller Black (Replica)",
@@ -3456,9 +3463,10 @@
       "lastStockInQty": 0,
       "stockLog": [],
       "updatedAt": "2026-11-07T17:47:49.931Z",
-      "source": "mobile-accessories"
+      "source": "mobile-accessories",
+      "id": "mobile-sim-ejector"
     },
-    "long cable protector — random colour": {
+    "long cable protector - random colour": {
       "name": "Long Cable Protector — Random Colour",
       "price": 16,
       "stock": 50,
@@ -3467,7 +3475,8 @@
       "lastStockInQty": 0,
       "stockLog": [],
       "updatedAt": "2026-11-07T17:47:49.931Z",
-      "source": "mobile-accessories"
+      "source": "mobile-accessories",
+      "id": "mobile-cable-protector"
     },
     "metal mobile holding stand": {
       "name": "Metal Mobile Holding Stand",
@@ -3478,7 +3487,8 @@
       "lastStockInQty": 0,
       "stockLog": [],
       "updatedAt": "2026-11-07T17:47:49.931Z",
-      "source": "mobile-accessories"
+      "source": "mobile-accessories",
+      "id": "mobile-metal-stand"
     },
     "3366 tripod": {
       "name": "3366 Tripod",
@@ -3489,7 +3499,8 @@
       "lastStockInQty": 0,
       "stockLog": [],
       "updatedAt": "2026-11-07T17:47:49.931Z",
-      "source": "mobile-accessories"
+      "source": "mobile-accessories",
+      "id": "mobile-tripod-3366"
     },
     "crystal table lamp": {
       "name": "Crystal Table Lamp",
@@ -3500,7 +3511,8 @@
       "lastStockInQty": 0,
       "stockLog": [],
       "updatedAt": "2026-11-07T17:47:49.931Z",
-      "source": "mobile-accessories"
+      "source": "mobile-accessories",
+      "id": "mobile-crystal-lamp"
     },
     "ps2 8mb fmcb / funtuna memory card": {
       "name": "PS2 8MB FMCB / FunTuna Memory Card",
@@ -3574,6 +3586,55 @@
       "updatedAt": null,
       "source": "gamesplanet_in",
       "id": "46a599fe7aac"
+    },
+    "28mm imported led illuminated arcade push button": {
+      "name": "28mm Imported LED Illuminated Arcade Push Button",
+      "id": "gp-28mm-led-5v-arcade-button",
+      "price": 165,
+      "stock": 999,
+      "variants": {
+        "Blue": {
+          "price": 165,
+          "stock": 999
+        },
+        "Red": {
+          "price": 165,
+          "stock": 999
+        },
+        "Green": {
+          "price": 165,
+          "stock": 999
+        }
+      },
+      "lastStockInDate": null,
+      "lastStockInQty": 0,
+      "stockLog": [],
+      "updatedAt": null,
+      "source": "arcade-accessories-"
+    },
+    "female push button crimp socket": {
+      "name": "Female Push Button Crimp Socket",
+      "id": "gp-female-pushbutton-crimp-socket",
+      "price": 2,
+      "stock": 999,
+      "variants": {},
+      "lastStockInDate": null,
+      "lastStockInQty": 0,
+      "stockLog": [],
+      "updatedAt": null,
+      "source": "arcade-accessories-"
+    },
+    "baolian imported green handle switch": {
+      "name": "BAOLIAN Imported Green Handle Switch",
+      "id": "gp-baolian-green-handle-switch",
+      "price": 70,
+      "stock": 999,
+      "variants": {},
+      "lastStockInDate": null,
+      "lastStockInQty": 0,
+      "stockLog": [],
+      "updatedAt": null,
+      "source": "arcade-accessories-"
     }
   },
   "setupPricing": {
@@ -3581,6 +3642,10 @@
     "usbGames": 1000,
     "usbReinstall": 200,
     "usb128": 3899,
-    "hdd500": 5999
+    "hdd500": 5999,
+    "arcadeGamebox": 3600,
+    "ps2IncludedCard": 469,
+    "ps2Opl": 499,
+    "ps2WiredCrystal": 385
   }
 }

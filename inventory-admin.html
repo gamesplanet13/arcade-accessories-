@@ -24,7 +24,7 @@ footer{color:#738398;text-align:center;font-size:12px;padding:18px}
 <div class="cred"><div><label for="token">GitHub fine-grained token (Contents: Read and write for arcade-accessories-)</label><input id="token" type="password" autocomplete="off" placeholder="Only needed to publish changes"></div><button id="load" class="secondary">Load Products</button><button id="save" class="good" disabled>Publish Changes</button></div>
 <p>Your token stays only in this open tab; it is not saved in the product catalog or browser storage. Only the repository owner should publish edits.</p>
 <div id="status" role="status"></div></section>
-<section><div class="toolbar"><div><label for="search">Find product or variant</label><input id="search" placeholder="Type PS4, push button, controller..."></div><div><label for="sort">Sort</label><select id="sort" style="width:100%;height:40px"><option value="az">Product A–Z</option><option value="stock">Lowest stock</option><option value="updated">Recently changed</option></select></div><button id="add" class="secondary">Add Product</button><button id="more" class="secondary">Show More</button></div>
+<section><h2>Setup and service prices</h2><p>These rates feed the CPU, arcade and PS2 setup calculations. Bundle totals are calculated from parts. Purchase invoices, supplier costs and retail research must stay private, not in this public catalog.</p><div id="setupPrices" class="fields"></div></section><section><div class="toolbar"><div><label for="search">Find product or variant</label><input id="search" placeholder="Type PS4, push button, controller..."></div><div><label for="sort">Sort</label><select id="sort" style="width:100%;height:40px"><option value="az">Product A–Z</option><option value="stock">Lowest stock</option><option value="updated">Recently changed</option></select></div><button id="add" class="secondary">Add Product</button><button id="more" class="secondary">Show More</button></div>
 <p id="count"></p><div id="productList"></div></section>
 </main><footer>GAMES PLANET · Records are public product information. Check completed orders before recording stock deductions.</footer>
 <script>
@@ -34,7 +34,7 @@ const OWNER='gamesplanet13',REPO='arcade-accessories-',PATH='data/master-product
 const api='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+PATH;
 const publicUrl='https://gamesplanet13.github.io/'+REPO+'/'+PATH;
 const $=id=>document.getElementById(id);
-let data=null,sha=null,visible=32,dirty=false,busy=false;
+let data=null,sha=null,baseline=null,visible=32,dirty=false,busy=false;
 const key=n=>String(n||'').trim().toLowerCase().replace(/[‐‑–—−]/g,'-').replace(/\s+/g,' ');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
@@ -42,9 +42,12 @@ const status=(msg,error=false)=>{$('status').textContent=msg;$('status').style.c
 const access=()=>($('token').value||'').trim();
 const authHeaders=()=>({'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(access()?{'Authorization':'Bearer '+access()}:{})});
 const safeNum=(n,min=0)=>Math.max(min,Math.floor(Number(n)||0));
-const getItems=()=>Object.entries(data?.records||{}).filter(([k,p])=>!$('search').value||((p.name||'')+' '+Object.keys(p.variants||{}).join(' ')).toLowerCase().includes($('search').value.toLowerCase())).sort((a,b)=>$('sort').value==='stock'?(a[1].stock??999)-(b[1].stock??999):$('sort').value==='updated'?String(b[1].updatedAt||'').localeCompare(String(a[1].updatedAt||'')):a[1].name.localeCompare(b[1].name));
+const getItems=()=>Object.entries(data?.records||{}).filter(([k,p])=>!p.aliasOf).filter(([k,p])=>!$('search').value||((p.name||'')+' '+Object.keys(p.variants||{}).join(' ')).toLowerCase().includes($('search').value.toLowerCase())).sort((a,b)=>$('sort').value==='stock'?(a[1].stock??999)-(b[1].stock??999):$('sort').value==='updated'?String(b[1].updatedAt||'').localeCompare(String(a[1].updatedAt||'')):a[1].name.localeCompare(b[1].name));
 const mark=(product)=>{product.updatedAt=new Date().toISOString();dirty=true;$('save').disabled=false;status('Unsaved edits — click Publish Changes when finished.')};
 const log=(p,type,amount,date,variant='')=>{p.stockLog=p.stockLog||[];p.stockLog.unshift({type,quantity:amount,date,variant,at:new Date().toISOString()});p.stockLog=p.stockLog.slice(0,120)};
+const setupLabels={usb:'64GB Batocera pendrive hardware',usbGames:'Batocera first installation',usbReinstall:'Batocera reinstallation',usb128:'128GB setup',hdd500:'500GB HDD setup',arcadeGamebox:'Arcade GameBox add-on',ps2IncludedCard:'PS2 included card',ps2Opl:'8MB OPL card',ps2WiredCrystal:'PS2 wired crystal controller'};
+function drawSetup(){const setup=data.setupPricing||{};$('setupPrices').innerHTML=Object.entries(setupLabels).map(([k,label])=>'<div><label>'+esc(label)+' ₹</label><input type="number" min="0" step="0.01" data-setup="'+k+'" value="'+esc(setup[k]??'')+'"></div>').join('');}
+$('setupPrices').addEventListener('change',e=>{const k=e.target.dataset.setup;if(!k||!data||e.target.value===''||!e.target.checkValidity())return;data.setupPricing[k]=Number(e.target.value);mark(data);});
 function draw(){
  if(!data)return;const items=getItems();$('count').textContent=items.length+' matching products · '+Object.keys(data.records).length+' total products';$('productList').innerHTML='';
  for(const [sku,p] of items.slice(0,visible)){
@@ -72,7 +75,7 @@ $('productList').addEventListener('input',e=>{
  const p=data.records[card.dataset.sku],vrow=input.closest('[data-variant]');
  const target=vrow?p.variants[vrow.dataset.variant]:p;
  const field=input.dataset.field||input.dataset.vfield;
- if(!['price','stock'].includes(field))return;
+ if(!['price','stock'].includes(field)||input.value===''||!input.checkValidity())return;
  target[field]=field==='stock'?safeNum(input.value):Math.max(0,Number(input.value)||0);mark(p);
  const badge=card.querySelector('.badge');if(badge&&!vrow)badge.textContent='Stock: '+safeNum(p.stock);
 });
@@ -90,12 +93,12 @@ $('add').onclick=()=>{
  if(!data)return status('Load products first',true);
  const name=prompt('New product name');if(!name?.trim())return;const k=key(name);
  if(data.records[k])return status('This product already exists',true);
- const price=Number(prompt('Base price in rupees','0')||0);
- data.records[k]={name:name.trim(),price:Math.max(0,price),stock:999,variants:{},lastStockInDate:null,lastStockInQty:0,stockLog:[],updatedAt:new Date().toISOString(),source:'inventory-admin'};
- dirty=true;$('save').disabled=false;visible=32;$('search').value=name;draw();status('Product added locally. Click Publish Changes.');
+ const entered=prompt('Base selling price in rupees');if(entered===null||!entered.trim()||!Number.isFinite(Number(entered))||Number(entered)<0)return status('Enter a valid selling price',true);const price=Number(entered);
+ data.records[k]={name:name.trim(),id:'gp-'+crypto.randomUUID(),price:Math.max(0,price),stock:999,variants:{},lastStockInDate:null,lastStockInQty:0,stockLog:[],updatedAt:new Date().toISOString(),source:'inventory-admin'};
+ dirty=true;$('save').disabled=false;visible=32;$('search').value=name;draw();status('Price record added locally. Publish changes; listing photos and metadata must be added to the shared storefront catalog separately.');
 };
 $('load').onclick=async()=>{
- if(busy)return;busy=true;status('Loading current product list...');
+ if(busy)return;if(dirty&&!confirm('Discard unsaved changes and reload?'))return;busy=true;status('Loading current product list...');
  try{
   const headers=authHeaders(),res=await fetch(access()?api:publicUrl+'?v='+Date.now(),{headers:access()?headers:{},cache:'no-store'});
   if(!res.ok)throw Error('Cannot load catalog: HTTP '+res.status);
@@ -103,7 +106,7 @@ $('load').onclick=async()=>{
    const doc=await res.json();sha=doc.sha;
    const text=decodeURIComponent(escape(atob((doc.content||'').replace(/\s+/g,''))));data=JSON.parse(text);
   }else{data=await res.json();sha=null}
-  visible=32;dirty=false;$('save').disabled=false;draw();status(Object.keys(data.records).length+' products loaded. Set a GitHub token before publishing changes.');
+  baseline=JSON.stringify(data);visible=32;dirty=false;$('save').disabled=true;draw();drawSetup();status(Object.keys(data.records).length+' products loaded. Set a GitHub token before publishing changes.');
  }catch(e){status(e.message,true)}finally{busy=false}
 };
 $('save').onclick=async()=>{
@@ -111,13 +114,15 @@ $('save').onclick=async()=>{
  if(!access())return status('Enter a GitHub token with Contents write permission.',true);
  busy=true;$('save').disabled=true;status('Publishing prices and stock...');
  try{
-  if(!sha){const r=await fetch(api,{headers:authHeaders(),cache:'no-store'});if(!r.ok)throw Error('GitHub token cannot read repository: '+r.status);sha=(await r.json()).sha}
+  if(!sha){const r=await fetch(api,{headers:authHeaders(),cache:'no-store'});if(!r.ok)throw Error('GitHub token cannot read repository: '+r.status);const doc=await r.json();const current=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob((doc.content||'').replace(/\s+/g,'')),c=>c.charCodeAt(0))));if(JSON.stringify(current)!==baseline)throw Error('Catalog changed since loading. Reload before publishing to avoid overwriting newer prices.');sha=doc.sha;}
+  for(const record of Object.values(data.records)){if(record.aliasOf){const canonical=data.records[record.aliasOf];if(canonical)record.price=canonical.price;}}
+  const batocera=Object.values(data.records).find(p=>p.id==='386c365859e7');if(batocera)batocera.price=Number(data.setupPricing.usb)+Number(data.setupPricing.usbGames);
   data.updatedAt=new Date().toISOString();
   const bytes=new TextEncoder().encode(JSON.stringify(data));let binary='';
   for(let i=0;i<bytes.length;i+=8000)binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+8000));
   const res=await fetch(api,{method:'PUT',headers:{...authHeaders(),'Content-Type':'application/json'},body:JSON.stringify({message:'Update Games Planet master price and stock',sha,content:btoa(binary)})});
   const answer=await res.json();if(!res.ok)throw Error((answer.message||'Publish error')+' (HTTP '+res.status+')');
-  sha=answer.content?.sha||null;dirty=false;status('Published to GitHub. Linked websites will use the new price and stock after refreshing.');
+  sha=answer.content?.sha||null;baseline=JSON.stringify(data);dirty=false;draw();drawSetup();status('Published to GitHub. Linked websites will use the new price and stock after refreshing.');
  }catch(e){status(e.message+' — If another editor updated the file, reload to resolve changes.',true)}finally{busy=false;$('save').disabled=false}
 };
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='Unsaved price/stock changes'}});

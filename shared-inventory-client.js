@@ -3,7 +3,10 @@
 const MASTER='https://gamesplanet13.github.io/arcade-accessories-/data/master-products.json';
 const norm=n=>String(n||'').trim().toLowerCase().replace(/[‐‑–—−]/g,'-').replace(/\s+/g,' ');
 let master=null,scheduled=false;
-const stockFor=(records,p)=>window.GPSharedCatalog?.findStock(records,p)||records[norm(p.name)]||records[norm(p.legacyName)];
+const stockFor=(records,p)=>{
+ const m=window.GPSharedCatalog?.findStock(records,p)||records[norm(p.name)]||records[norm(p.legacyName)]||Object.values(records).find(x=>p.id&&x.id===p.id);
+ return m?.aliasOf?records[m.aliasOf]||m:m;
+};
 const normalizeRecords=records=>Object.fromEntries(Object.entries(records||{}).map(([key,value])=>[norm(key),value]));
 function applyToProducts(arr,records){
  if(!Array.isArray(arr))return;
