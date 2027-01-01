@@ -136,7 +136,7 @@ function openLinkedCategory(hash){
 function orderProductCards(){
  catalog.querySelectorAll('.category-products').forEach(group=>{
   const cards=[...group.querySelectorAll(':scope > .product')];
-  cards.sort((a,b)=>{const an=a.dataset.productName||a.querySelector('.product-title')?.textContent,bn=b.dataset.productName||b.querySelector('.product-title')?.textContent,ar=arcadeRank(an),br=arcadeRank(bn);return ar-br||(ar<arcadeProductGroups.length?arcadeDisplayPrice(an)-arcadeDisplayPrice(bn):0);});
+  cards.sort((a,b)=>{const an=a.dataset.productName||a.querySelector('.product-title')?.textContent,bn=b.dataset.productName||b.querySelector('.product-title')?.textContent,ar=arcadeRank(an),br=arcadeRank(bn);return ar-br||(ar<arcadeProductGroups.length?(arcadeDisplayPrice(an)-arcadeDisplayPrice(bn)||arcadeProductGroups[ar].indexOf(an)-arcadeProductGroups[ar].indexOf(bn)):0);});
   group.append(...cards);
   const wireless=cards.find(card=>(card.dataset.productName||card.querySelector('.product-title')?.textContent)==='PS2 Wireless Controller');
   if(wireless){const pairs=cards.filter(card=>/AAA Batteries \(2 Cells\)/.test(card.dataset.productName||card.querySelector('.product-title')?.textContent||''));pairs.sort((a,b)=>arcadeDisplayPrice(a.dataset.productName||a.querySelector('.product-title')?.textContent)-arcadeDisplayPrice(b.dataset.productName||b.querySelector('.product-title')?.textContent));wireless.after(...pairs);}
