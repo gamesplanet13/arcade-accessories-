@@ -4,8 +4,92 @@
   "defaultStock": 999,
   "updatedAt": "2027-01-01",
   "records": {
+    "duracell black aaa batteries (2 cells)": {
+      "name": "Duracell Black AAA Batteries (2 Cells)",
+      "price": 30,
+      "stock": 999,
+      "variants": {},
+      "lastStockInDate": null,
+      "lastStockInQty": 0,
+      "stockLog": [],
+      "updatedAt": null,
+      "source": "arcade-accessories-",
+      "id": "gp-duracell-black-aaa-2pack"
+    },
+    "nippo hyper aaa batteries (2 cells)": {
+      "name": "Nippo Hyper AAA Batteries (2 Cells)",
+      "price": 20,
+      "stock": 999,
+      "variants": {},
+      "lastStockInDate": null,
+      "lastStockInQty": 0,
+      "stockLog": [],
+      "updatedAt": null,
+      "source": "arcade-accessories-",
+      "id": "gp-nippo-hyper-aaa-2pack"
+    },
+    "nippo thor aaa batteries (2 cells)": {
+      "name": "Nippo Thor AAA Batteries (2 Cells)",
+      "price": 50,
+      "stock": 999,
+      "variants": {},
+      "lastStockInDate": null,
+      "lastStockInQty": 0,
+      "stockLog": [],
+      "updatedAt": null,
+      "source": "arcade-accessories-",
+      "id": "gp-nippo-thor-aaa-2pack"
+    },
+    "duracell black aa batteries (2 cells)": {
+      "name": "Duracell Black AA Batteries (2 Cells)",
+      "price": 30,
+      "stock": 999,
+      "variants": {},
+      "lastStockInDate": null,
+      "lastStockInQty": 0,
+      "stockLog": [],
+      "updatedAt": null,
+      "source": "arcade-accessories-",
+      "id": "gp-duracell-black-aa-2pack"
+    },
+    "duracell golden aa batteries (2 cells)": {
+      "name": "Duracell Golden AA Batteries (2 Cells)",
+      "price": 50,
+      "stock": 999,
+      "variants": {},
+      "lastStockInDate": null,
+      "lastStockInQty": 0,
+      "stockLog": [],
+      "updatedAt": null,
+      "source": "arcade-accessories-",
+      "id": "gp-duracell-gold-aa-2pack"
+    },
+    "10 core wire (thick) - ₹50 per meter": {
+      "name": "10 Core Wire (Thick) — ₹50 per Meter",
+      "price": 50,
+      "stock": 999,
+      "variants": {},
+      "lastStockInDate": null,
+      "lastStockInQty": 0,
+      "stockLog": [],
+      "updatedAt": null,
+      "source": "arcade-accessories-",
+      "id": "gp-10-core-wire-thick"
+    },
+    "zebronics zeb-200hb usb hub": {
+      "name": "Zebronics ZEB-200HB USB Hub",
+      "price": 280,
+      "stock": 999,
+      "variants": {},
+      "lastStockInDate": null,
+      "lastStockInQty": 0,
+      "stockLog": [],
+      "updatedAt": null,
+      "source": "arcade-accessories-",
+      "id": "gp-zeb-200hb"
+    },
     "coin packet (475g)": {
-      "name": "Coin Packet (475g)",
+      "name": "Coin Packet (Normal) — 100 Coins in One Packet",
       "price": 150,
       "stock": 999,
       "variants": {},
@@ -295,7 +379,7 @@
       "id": "3b85efa7f4c2"
     },
     "coin packet": {
-      "name": "Coin Packet",
+      "name": "Coin Packet (Heavy) — 100 Coins in One Packet",
       "price": 220,
       "stock": 999,
       "variants": {},
@@ -947,7 +1031,7 @@
       "id": "714e20d0daa6"
     },
     "remote plate (red colour)": {
-      "name": "Remote Plate (Red Colour)",
+      "name": "Remote Plate (Best Quality) — Red Colour",
       "price": 199,
       "stock": 999,
       "variants": {},

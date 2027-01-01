@@ -135,5 +135,47 @@
     "source_page": "https://www.jula.no/catalog/hjem-og-husholdning/hjemmeelektronikk/tilbehor-for-nettbrett-og-mobiler/annet-mobiltilbehor/ladekabel-mikro-usb-024578/",
     "kind": "Reference image only (USB-A / Micro-USB, white); no claim the pictured retail model is sold here",
     "verified": "2027-01-01"
+  },
+  "Duracell Black AAA Batteries (2 Cells)": {
+    "image": "images/jpeg/duracell-black-aaa.jpg",
+    "source": "https://offikart.s3.ap-south-1.amazonaws.com/uploads/products/Duracell-AAA-Battery-Chhota-Power_Offikart.com_Cleaning-%26-Household_Ahmedabad_Gujarat_India.jpg",
+    "source_page": "https://offikart.com/p/duracell-aaa-battery-chhota-power",
+    "kind": "Reference photo — quantity is two cells",
+    "verified": "2027-01-01"
+  },
+  "Nippo Hyper AAA Batteries (2 Cells)": {
+    "image": "images/jpeg/nippo-hyper-aaa.jpg",
+    "source": "https://storage.googleapis.com/shy-pub/285171/1686851890964_SKU-0460_0.png",
+    "source_page": "https://www.nandawholesalemart.com/products/nippo-hyper-aaa-battery-12-20n-SKU-0460",
+    "kind": "Reference photo — quantity is two cells",
+    "verified": "2027-01-01"
+  },
+  "Nippo Thor AAA Batteries (2 Cells)": {
+    "image": "images/jpeg/nippo-thor-aaa.jpg",
+    "source": "https://cdn.dmart.in/images/products/MAY180000784xx10MAY24_6_B.jpg",
+    "source_page": "https://www.dmart.in/product/nippo-thor-aaa-battery-digi-alkaline-pbatteries0nipp3xx100524",
+    "kind": "Reference photo — quantity is two cells",
+    "verified": "2027-01-01"
+  },
+  "Duracell Black AA Batteries (2 Cells)": {
+    "image": "images/jpeg/duracell-black-aa.jpg",
+    "source": "https://storage.googleapis.com/shy-pub/307935/1691601233736_SKU-0471_0.jpg",
+    "source_page": "https://www.shop99variety.com/products/duracell-cellduracell-batteries-longlasting-power-for-all-devices466-aa",
+    "kind": "Reference photo — quantity is two cells",
+    "verified": "2027-01-01"
+  },
+  "Duracell Golden AA Batteries (2 Cells)": {
+    "image": "images/jpeg/duracell-gold-aa.jpg",
+    "source": "https://mybattery.in/cdn/shop/products/duracell-aa-batteries-long-lasting-power.jpg?v=1738221676&width=1445",
+    "source_page": "https://mybattery.in/products/duracell-chhota-aa",
+    "kind": "Reference photo — quantity is two cells",
+    "verified": "2027-01-01"
+  },
+  "Zebronics ZEB-200HB USB Hub": {
+    "image": "images/jpeg/zeb-200hb.jpg",
+    "source": "https://zebronics.com/cdn/shop/files/ZEB-200HB-pic1.jpg?v=1713443559&width=1000",
+    "source_page": "https://zebronics.com/products/zeb-200hb",
+    "kind": "Manufacturer model reference photo",
+    "verified": "2027-01-01"
   }
 }

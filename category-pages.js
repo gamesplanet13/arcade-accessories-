@@ -36,7 +36,7 @@ const links=()=>overviewPages.map(([slug,title])=>{
  `<a href="${href(slug)}" ${slug===page?'aria-current="page"':''}>${title}</a>`
 ).join('')+`<a href="cpu-setup.html">Gaming CPU Builds</a><a href="${prefix}arcade.html?view=new" ${newView?'aria-current="page"':''}>New Products</a><a href="${allHref}" ${allView?'aria-current="page"':''}>Accessories & Electronics</a>`;
 const nav=document.createElement('section');nav.className='gp-category-nav';nav.innerHTML=`<div class="gp-page-tools gp-compact-tools"><button type="button" id="gpCart">Cart & Checkout</button><a href="${prefix}arcade.html?view=new">New Arrivals</a></div><h1>${label}</h1><nav class="gp-category-links" aria-label="Product categories">${links()}</nav>`;
-const arcadeProductOrder=["28mm Imported Arcade Push Button", "28mm Imported LED Illuminated Arcade Push Button", "Female Push Button Crimp Socket", "Rasila Handle (Without Switch)", "Rasila Handle with 4 Black Switches", "MD Handle (With Switch)", "MD Switch Button", "BAOLIAN Imported Green Handle Switch", "KW Switch", "ZING Crystal Switch", "4.8mm Handle Switch Connector Pin", "Acrylic Coin Machine", "Acrylic Coin Machine with Switch", "Imported Coin Switch", "Coin Drop Switch Button", "Coin Packet", "Coin Packet (475g)", "Remote Plate (Red Colour)", "Remote Lead", "USB to PS2/PS3/PC Converter", "10 Core Wire — ₹35 per Meter", "10 Core Wire"];
+const arcadeProductOrder=["28mm Imported Arcade Push Button", "28mm Imported LED Illuminated Arcade Push Button", "Female Push Button Crimp Socket", "Rasila Handle (Without Switch)", "Rasila Handle with 4 Black Switches", "MD Handle (With Switch)", "MD Switch Button", "BAOLIAN Imported Green Handle Switch", "KW Switch", "ZING Crystal Switch", "4.8mm Handle Switch Connector Pin", "Acrylic Coin Machine", "Acrylic Coin Machine with Switch", "Imported Coin Switch", "Coin Drop Switch Button", "Coin Packet (Normal) — 100 Coins in One Packet", "Coin Packet (Heavy) — 100 Coins in One Packet", "Remote Plate (Best Quality) — Red Colour", "Remote Lead", "USB to PS2/PS3/PC Converter", "10 Core Wire — ₹35 per Meter", "10 Core Wire (Thick) — ₹50 per Meter", "10 Core Wire"];
 function arcadeRank(name){const i=arcadeProductOrder.indexOf(name);return i<0?arcadeProductOrder.length:i;}
 const catalog=document.getElementById('products');catalog.before(nav);
 catalog.querySelector('.catalog-updated-badge')?.remove();
@@ -111,7 +111,7 @@ function arrangeOverview(){
  catalog.querySelectorAll('.product').forEach(card=>{
   const product=products.find(p=>p.name===card.querySelector('.product-title')?.textContent);
   if(!product)return;
-  const destinations=product.name==='USB to PS2/PS3/PC Converter'?['arcade','ps2','ps3','pc']:[overviewGroup(product)];
+  const destinations=product.name==='USB to PS2/PS3/PC Converter'?['arcade','ps2','ps3','pc']:(product.id?.startsWith('gp-')&&/AAA Batteries \(2 Cells\)/.test(product.name)?['batteries','ps2']:[overviewGroup(product)]);
   destinations.forEach((slug,index)=>{
    const copy=index?card.cloneNode(true):card;
    if(index)copy.querySelectorAll('[id]').forEach(el=>{if(el.matches('input'))el.dataset.gpQuantitySource=el.id;el.removeAttribute('id');});
@@ -137,6 +137,8 @@ function orderProductCards(){
   const cards=[...group.querySelectorAll(':scope > .product')];
   cards.sort((a,b)=>arcadeRank(a.dataset.productName||a.querySelector('.product-title')?.textContent)-arcadeRank(b.dataset.productName||b.querySelector('.product-title')?.textContent));
   group.append(...cards);
+  const wireless=cards.find(card=>(card.dataset.productName||card.querySelector('.product-title')?.textContent)==='PS2 Wireless Controller');
+  if(wireless){const pairs=cards.filter(card=>/AAA Batteries \(2 Cells\)/.test(card.dataset.productName||card.querySelector('.product-title')?.textContent||''));wireless.after(...pairs);}
  });
 }
 const renderBeforeCategorySync=window.render;
@@ -186,7 +188,7 @@ function apply(){
    const name=card.dataset.productName||(title?.textContent||'');
    card.dataset.productName=name;
    const p=products.find(x=>x.name===name);
-   if(p?.id==="gp-coin-packet-475g"){const unit=card.querySelector(".info small");if(unit)unit.textContent=unit.textContent.replace(/\bg \/ piece\b/,"g / pack");}
+   if(p?.packLabel&&(/Coin Packet/.test(p.name)||/Batteries \(2 Cells\)/.test(p.name))){const unit=card.querySelector(".info small");if(unit)unit.textContent=unit.textContent.replace(/\bg \/ piece\b/,"g / pack");}
    if(p?.id&&!p.photoUnavailable&&title&&!title.querySelector('.gp-catalog-product-link')){
     const link=document.createElement('a');
     link.className='gp-catalog-product-link';
