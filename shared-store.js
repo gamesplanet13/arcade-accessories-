@@ -1,3 +1,47 @@
+/* Canonical order-only game-pack labels. Product/variant identities and prices remain unchanged. */
+(function(root){
+'use strict';
+if(root.GPGamePackLabels)return;
+const text=value=>String(value??'').trim();
+function selection(value,bare=false){
+ const s=text(value);
+ const top=/\b(?:with\s+)?top(?:\s+\d+)?\s+games\b/i.test(s)||(bare&&/(?:^|[—–|•-]\s*)top\s*$/i.test(s));
+ const optional=/\b(?:with\s+)?optional\s+games\b|\bcustomer[- ]selected\s+games\b/i.test(s)||(bare&&/(?:^|[—–|•-]\s*)optional\s*$/i.test(s));
+ return top===optional?'':top?'top':'optional';
+}
+function modeOf(item){
+ const n=text(item?.name),p=text(item?.product),v=text(item?.variant),pack=text(item?.pack),typed=text(item?.gamePackMode);
+ const context=[n,p,v,pack,...(Array.isArray(item?.components)?item.components.map(c=>text(c?.name)):[])].join(' ');
+ // A storage or PS2 setup must actually include games; never infer mode from price or a generic accessory.
+ const storage=/\b(?:usb|pen\s*drive|pendrive|hdd|ssd|game\s*drive|game[- ]loaded)\b/i.test(context)||(/\bPS2\b/i.test(context)&&/\b(?:\d+\s*(?:GB|TB)|complete\s+(?:set|setup))\b/i.test(context));
+ if(!storage||/\bno\s+game\s+drive\b|\bblank\s+(?:usb|pendrive|pen\s*drive)\b|\bwithout\s+games\b/i.test(context))return '';
+ const choices=[selection(v,true),selection(pack,true),selection(n),selection(p)];
+ if(typed==='top'||typed==='optional')choices.unshift(typed);
+ const explicit=choices.filter(Boolean);
+ if(new Set(explicit).size>1)return ''; // do not guess when inconsistent data arrives
+ return explicit[0]||selection(context);
+}
+function normalize(item){
+ if(!item||typeof item!=='object')return item;
+ const mode=modeOf(item);if(!mode)return item;
+ const label=mode==='top'?'With Top Games':'With Optional Games';
+ const product=text(item.product),variant=text(item.variant);
+ let name=text(item.name)||product||'Game Drive';
+ // FMCB cart rows often have only a generic product name. Preserve storage and console model too.
+ if(!selection(name)&&variant&&name===product&&!name.toLowerCase().includes(variant.toLowerCase()))name+=' — '+variant;
+ const pattern=mode==='top'?/\b(?:with\s+)?top(?:\s+(\d+))?\s+games\b/i:/\b(?:with\s+)?optional\s+games\b|\bcustomer[- ]selected\s+games\b/i;
+ if(pattern.test(name))name=name.replace(pattern,(_,count)=>label+(mode==='top'&&count?' ('+count+' Games)':''));
+ else{
+   name=name.replace(mode==='top'?/\s*[—–|•-]\s*top\s*$/i:/\s*[—–|•-]\s*optional\s*$/i,'');
+   name+=' — '+label;
+ }
+ return {...item,name,gamePackMode:mode,gamePackLabel:label,pack:text(item.pack)||label};
+}
+root.GPGamePackLabels={normalize,modeOf};
+if(typeof module!=='undefined')module.exports=root.GPGamePackLabels;
+})(typeof window!=='undefined'?window:globalThis);
+
+
 /* Games Planet: one canonical cart for pages hosted on gamesplanet13.github.io.
  * A checkout URL is a one-time snapshot, not another persistent cart.
  * Reset removes cart selections only; customer order history is preserved.
@@ -13,7 +57,7 @@ const from=(items,url)=>Array.isArray(items)?items.map(i=>{
  const p=Number(i.unitPrice??i.price)||0,w=Number(i.unitWeight??i.weight)||0;
  let image=i.image||'';
  try{if(image)image=new URL(image,url||location.href).href}catch{image=''}
- return {...i,name:String(i.name||i.product||'Product'),product:String(i.product||i.name||'Product'),quantity:q,unitPrice:p,lineTotal:p*q,unitWeight:w,lineWeight:w*q,image,dimensions:i.dimensions||i.size||[]};
+ return window.GPGamePackLabels.normalize({...i,name:String(i.name||i.product||'Product'),product:String(i.product||i.name||'Product'),quantity:q,unitPrice:p,lineTotal:p*q,unitWeight:w,lineWeight:w*q,image,dimensions:i.dimensions||i.size||[]});
 }).filter(i=>i.quantity>0):[];
 function read(){try{const o=JSON.parse(localStorage.getItem(key)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{return {}}}
 function save(source,items){if(!source)return read();const all=read(),rows=from(items,location.href);

@@ -105,7 +105,7 @@ if(type==='arcade'){
   if(video==='hdmi'&&Boolean(ps.hdmiCable)){const h=select('hdmicable');add(h.name,'Optional cable for HDMI converter',h.price,h.image,1);}
   const memory=select('fmcb');add('8MB FMCB Memory Card','PS2 Slim 70000/7xxxx series',data.ps2IncludedCardPrice,memory.image,1);
   const driveImage=storage==='64'?'images/sandisk-ultra-user-photo.svg':'images/jpeg/usbhdd-1.jpeg';
-  add(drive.name+' — PS2 '+(pack==='top'?'Top Games':'Optional Games'),(pack==='top'?'Top '+drive.count+' games':'Customer-selected games')+' • '+storage+'GB • PS2 game pack',Number(drive[pack]),driveImage,1,storage==='500'?250:25);
+  add(drive.name+' — PS2 '+(pack==='top'?'With Top Games':'With Optional Games'),(pack==='top'?'With Top Games ('+drive.count+' Games)':'With Optional Games — Customer-selected games')+' • '+storage+'GB • PS2 game pack',Number(drive[pack]),driveImage,1,storage==='500'?250:25);
   add('PS2 Console Seller Warranty — '+(warranty==='0'?'7 Days Free':warranty==='12'?'1 Year':warranty==='24'?'2 Years':warranty+' Months'),warranty==='0'?'Included free • console hardware only':'Paid warranty • console hardware only',cover[warranty],'',1);
   if(qty){const p=select(controller);add(p.name,'Optional PS2 controller',p.price,p.image,qty);}
   for(const [key,val] of Object.entries(ps.extras||{})){
@@ -133,7 +133,7 @@ if(type==='ps2'){
   if(!['top','optional'].includes(state.pack))throw Error('Choose Top or Optional games');
   const controllerCount=Number(state.controllers),card=state.cardType==='funtuna'?'FunTuna':'FMCB';
   const price=data.ps2ConsolePrice+data.ps2.find(x=>x.id==='adapter').price+data.ps2.find(x=>x.id==='av').price+data.ps2IncludedCardPrice+data.ps2.find(x=>x.id==='wired').price*controllerCount+drive[state.pack];
-  items.push(item('PS2 Black Complete Set',drive.name+' • '+controllerCount+' Black Wired Controller'+(controllerCount===2?'s':'')+' • AV Cable • Power Adapter + Cable • 8MB '+card+' Card • '+(state.pack==='top'?'Top '+drive.count+' Games':'Optional Games'),price));
+  items.push(item('PS2 Black Complete Set',drive.name+' • '+controllerCount+' Black Wired Controller'+(controllerCount===2?'s':'')+' • AV Cable • Power Adapter + Cable • 8MB '+card+' Card • '+(state.pack==='top'?'With Top Games ('+drive.count+' Games)':'With Optional Games'),price));
  }else items.push(item('PS2 Black Console','Console only — no accessories included',data.ps2ConsolePrice));
  for(const [key,qty] of Object.entries(state.accessories||{})){if(!Number.isInteger(qty)||qty<0||qty>99)throw Error('Invalid accessory quantity');if(qty){const a=data.ps2.find(x=>x.id===key);if(!a)throw Error('Unknown accessory');items.push(item(a.name,'Extra accessory — additional to the chosen set',a.price,qty,key==='wireless'))}}
 }

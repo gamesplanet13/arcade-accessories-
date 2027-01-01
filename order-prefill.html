@@ -83,7 +83,7 @@ body.gpz-coupon-checkout #couponCodNotice{display:none!important}
 .gpz-promo-slots p{margin:5px 0;font-size:13px}.gpz-free-courier{color:#166534;font-weight:800}
 .gpz-coupon-help{line-height:1.6;font-size:13px}
 @media(max-width:560px){.gpz-promo-slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.gpz-promo-slots>section{padding:9px}.gpz-promo-slots strong{font-size:20px}.gpz-promo-slots p{font-size:11px}}
-</style><script src="cpu-shipping.js?v=20261215-mini-packing"></script><script src="shared-store.js?v=20261030-unified-v4"></script>
+</style><script src="cpu-shipping.js?v=20261215-mini-packing"></script><script src="shared-store.js?v=20270101-game-pack-labels"></script>
 <style id="gp-delivery-enquiry-styles">
 .gp-delivery-enquiry-launch{width:100%;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;border:1px solid #a6d6e4;background:linear-gradient(120deg,#ebfaff,#f4fdf8);color:#064c68;border-radius:13px;padding:15px;font-size:15px;line-height:1.4;cursor:pointer}
 .gp-delivery-enquiry-launch b,.gp-delivery-enquiry-launch small{display:block}.gp-delivery-enquiry-launch small{font-size:12px;color:#456979;font-weight:500;margin-top:4px}
@@ -1228,13 +1228,14 @@ function gpzNormalizeIncomingItem(i){
   const wire = /^10 Core Wire(?:$| (?:\(Per Meter\)|— ₹35 per Meter)$)/i.test(product||name);
   const arcadeWeight = i?.cpuBuild || i?.arcadeBuild || !Object.hasOwn(gpzArcadeUnitWeights,product||name) ? undefined : gpzArcadeUnitWeights[product||name];
   const unitWeight=shipping?.weight??(wire?37.5:arcadeWeight)??(Number.isFinite(Number(i?.unitWeight))?Math.max(0,Number(i.unitWeight)):gpzInferWeight(product||name,variant));
-  return {
+  const row={
     ...i,name,product,variant,pack:String(i?.pack||""),quantity,unitPrice,
     lineTotal:Number(i?.lineTotal)||(unitPrice*quantity),
     unitWeight,lineWeight:unitWeight*quantity,
     ...(wire?{dimensionsPerMeters:2,shippingPackages:[{dimensions:[7,7,2],quantity:Math.ceil(quantity/2)}]}:{}),
     dimensions:wire?[7,7,2]:shipping?.dimensions||i?.dimensions||i?.unitDimensions||i?.size||""
   };
+  return window.GPGamePackLabels?.normalize(row)||row;
 }
 
 function gpzMoney(n){return "₹"+Math.ceil(Number(n)||0).toLocaleString("en-IN");}
@@ -1280,7 +1281,7 @@ function gpzBaseItems(){
   const suppliedWeight=Number(GPZ_PARAMS.get("weight")||0);
   const unitPrice=quantity?base/quantity:base;
   const unitWeight=suppliedWeight?suppliedWeight/quantity:gpzInferWeight(product,variant);
-  return [gpzNormalizeIncomingItem({name:variant?`${product} — ${variant}`:product,product,variant,quantity,unitPrice,lineTotal:base,unitWeight,lineWeight:unitWeight*quantity,dimensions:GPZ_PARAMS.get("dimensions")||""})];
+  return [gpzNormalizeIncomingItem({name:variant?`${product} — ${variant}`:product,product,variant,pack:GPZ_PARAMS.get("pack")||"",quantity,unitPrice,lineTotal:base,unitWeight,lineWeight:unitWeight*quantity,dimensions:GPZ_PARAMS.get("dimensions")||""})];
 }
 function gpzAllItems(){
   const items=gpzBaseItems().filter(i=>i.serviceCode!=='PS2_INSPECTION'&&i.name!=='Inspection and verification charges of product');
@@ -1602,7 +1603,8 @@ function computeTotals(){
     const details=[];
     if(i.product&&i.product!==i.name) details.push(`Product: <b>${gpzEscape(i.product)}</b>`);
     if(i.variant) details.push(`Variant: <b>${gpzEscape(i.variant)}</b>`);
-    if(i.pack) details.push(`Pack: <b>${gpzEscape(i.pack)}</b>`);
+    if(i.gamePackLabel) details.push(`Game Pack: <b>${gpzEscape(i.gamePackLabel)}</b>`);
+    if(i.pack&&!i.gamePackLabel) details.push(`Pack: <b>${gpzEscape(i.pack)}</b>`);
     details.push(`Quantity: <b>${i.quantity}${i.dimensionsPerMeters?" m":""}</b>`);
     details.push(`Price: ${gpzMoney(i.unitPrice)} × ${i.quantity} = <b>${gpzMoney(i.lineTotal)}</b>`);
     const dims=Array.isArray(i.dimensions)&&i.dimensions.length===3&&i.dimensions.every(x=>Number(x)>0)?i.dimensions.map(Number):null;
@@ -1826,6 +1828,7 @@ function buildWhatsAppTemplate(){
   const itemLines=o.items.flatMap((i,n)=>[
     `${n+1}. ${n===0?"PRODUCT":"ADD-ON"}`,
     `Name / Variant: ${i.name}`,
+    ...(i.gamePackLabel?[`Game Pack: ${i.gamePackLabel}`,...(i.variant&&i.variant!==i.name?[`Selected Variant: ${i.variant}`]:[])]:[]),
     `Quantity: ${i.quantity}`,
     `Unit Price: ${gpzMoney(i.unitPrice)}`,
     `Line Total: ${gpzMoney(i.lineTotal)}`,
@@ -1845,6 +1848,7 @@ function buildWhatsAppTemplate(){
     `District/City: ${document.getElementById("city").value}`,`Post office: ${getPostOfficeValue()}`,`Delivery Area: ${o.deliveryArea}`,"",
     `Product: ${simpleProducts}`,
     `Variant: ${simpleVariants}`,
+    ...o.items.filter(i=>i.gamePackLabel).map(i=>`Game Pack: ${i.name} ×${i.quantity}`),
     `Base Price: ${gpzMoney(o.basePriceDisplay||0)}`,
     `Courier Company: ${o.fulfillment==="bus"?"Not applicable — Bus":o.courier}`,
     `Delivery Method: ${o.fulfillment==="bus"?"Bus":o.fulfillment==="pickup"?"Shop Pickup":"Courier"}`,
@@ -2004,7 +2008,10 @@ function gpzInitialize(){
   document.getElementById("basePrice").value=base;
   document.getElementById("addonsTotal").value=0;
   document.getElementById("subtotal").value=base;
-  setPackBadge(GPZ_PARAMS.get("pack")||(cartItems.length===1?(cartItems[0].pack||""):""));
+  const directPack=window.GPGamePackLabels?.normalize({name:queryProduct,product:queryProduct,variant,pack:GPZ_PARAMS.get("pack")||""});
+  const gamePacks=[...new Set(cartItems.map(i=>i.gamePackLabel).filter(Boolean))];
+  setPackBadge(gamePacks.join(" + ")||directPack?.gamePackLabel||GPZ_PARAMS.get("pack")||(cartItems.length===1?(cartItems[0].pack||""):""));
+  if(!cartItems.length&&directPack?.gamePackLabel)document.getElementById("product").value=directPack.name;
   document.getElementById("orderId").value=orderIdNow();
   mode="prepaid";
   document.querySelector('input[name="paymentMode"][value="prepaid"]').checked=true;
