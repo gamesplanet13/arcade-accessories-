@@ -2,8 +2,32 @@
   "schema": 1,
   "title": "Games Planet central prices and stock",
   "defaultStock": 999,
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2027-01-01",
   "records": {
+    "coin packet (475g)": {
+      "name": "Coin Packet (475g)",
+      "price": 150,
+      "stock": 999,
+      "variants": {},
+      "lastStockInDate": null,
+      "lastStockInQty": 0,
+      "stockLog": [],
+      "updatedAt": null,
+      "source": "arcade-accessories-",
+      "id": "gp-coin-packet-475g"
+    },
+    "ps4 controller charging cable - white 1m (charging only)": {
+      "name": "PS4 Controller Charging Cable — White 1m (Charging Only)",
+      "price": 50,
+      "stock": 999,
+      "variants": {},
+      "lastStockInDate": null,
+      "lastStockInQty": 0,
+      "stockLog": [],
+      "updatedAt": null,
+      "source": "arcade-accessories-",
+      "id": "gp-ps4-micro-usb-charge-only-white-1m"
+    },
     "10 socket extension board": {
       "name": "10 Socket Extension Board",
       "price": 170,
