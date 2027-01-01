@@ -331,8 +331,8 @@
       "id": "7e48ca7cbed3"
     },
     "ps4 / pc / android red pcb": {
-      "name": "PS4 / PC / Android Red PCB",
-      "price": 2000,
+      "name": "PS4 / PC / Android Red PCB with Connection Cables",
+      "price": 1800,
       "stock": 999,
       "variants": {},
       "lastStockInDate": null,
@@ -343,7 +343,7 @@
       "id": "dc69f6327e5a"
     },
     "usb arcade pcb": {
-      "name": "USB Arcade PCB",
+      "name": "USB Arcade PCB with Connection Cables",
       "price": 999,
       "stock": 999,
       "variants": {},
@@ -708,7 +708,7 @@
       "aliasOf": "ps2 black console - build your set"
     },
     "ps2 slim power adapter with power cable": {
-      "name": "PS2 Slim Power Adapter with Power Cable",
+      "name": "PS2 Slim Power Adapter with Power Cable (Compatible)",
       "price": 599,
       "stock": 999,
       "variants": {},
