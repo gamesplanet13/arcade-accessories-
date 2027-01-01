@@ -2813,14 +2813,16 @@
     "ucom pc usb controller - 1.4m cable": {
       "name": "Ucom PC USB Controller — 1.4m Cable",
       "price": 365,
-      "stock": 999,
+      "stock": 0,
       "variants": {},
       "lastStockInDate": null,
       "lastStockInQty": 0,
       "stockLog": [],
-      "updatedAt": null,
+      "updatedAt": "2027-01-01",
       "source": "gamesplanet_in",
-      "id": "fdf1e03fbfa9"
+      "id": "fdf1e03fbfa9",
+      "available": false,
+      "hiddenFromStore": true
     },
     "h110 ddr4 motherboard": {
       "name": "H110 DDR4 Motherboard",
